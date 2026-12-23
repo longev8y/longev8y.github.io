@@ -1,14 +1,14 @@
 ---
 reviewed: true
-title: "How We Build AI Products: The Longev8y Loop | LONGEV8Y"
-description: "The Longev8y Loop takes one job from an idea to a working AI product in four steps. See what we do, what you do and what has to pass before we move on."
+title: "How We Build AI Products: The LONGEV8Y Loop | LONGEV8Y"
+description: "The LONGEV8Y Loop takes one job from an idea to a working AI product in four steps. See what we do, what you do and what has to pass before we move on."
 crumb: "How we work"
 question: "How does LONGEV8Y build an AI product?"
 h1:
-  ink: "The Longev8y Loop:"
+  ink: "The LONGEV8Y Loop:"
   red: "from one job to a product people use."
 answer:
-  lead: "LONGEV8Y builds every AI product with the Longev8y Loop, which has four steps: Discover, Prove, Build and Evolve."
+  lead: "LONGEV8Y builds every AI product with the LONGEV8Y Loop, which has four steps: Discover, Prove, Build and Evolve."
   rest: "Each step ends with something you can check, and the next one waits until it passes. So you know how often the AI is right before anyone designs a screen."
 blocks:
   - type: "loop"

@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { toMarkdown } from '../../src/lib/markdown.ts';
 import type { Page } from '../../src/lib/page.ts';
 import type { Collection } from '../../src/lib/schema.ts';
-import { wordCount, writingProblems } from '../../src/lib/writing.ts';
+import { LOCALES } from '../../src/lib/paths.ts';
+import { brandProblems, wordCount, writingProblems } from '../../src/lib/writing.ts';
 import { article, base, makePage, service, term } from './fixtures.ts';
 
 const page = makePage;
@@ -46,6 +48,13 @@ describe('writing rules', () => {
 
   it('does not judge length or English words on Hindi and Gujarati pages', () => {
     expect(writingProblems(page('pages', 'gu/about', { ...base(), answer: { lead: 'robust' } }), [])).toEqual([]);
+  });
+  it('wants the brand in capitals, in every language, but leaves web and email addresses alone', () => {
+    expect(brandProblems('The Longev8y Loop and longev8y.')).toEqual(['write LONGEV8Y, not Longev8y', 'write LONGEV8Y, not longev8y']);
+    expect(brandProblems('LONGEV8Y, longev8y.com, https://x.com/longev8y, longev8y@gmail.com')).toEqual([]);
+  });
+  it.each(LOCALES)('writes the brand in capitals on every button and label: %s', (locale) => {
+    expect(brandProblems(readFileSync(`src/i18n/${locale}.json`, 'utf8'))).toEqual([]);
   });
   it('refuses TODO text anywhere in the content', () => {
     expect(writingProblems(page('pages', 'en/contact', { ...base(), description: 'TODO write this' }), [])).toEqual(['TODO in the content']);

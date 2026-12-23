@@ -58,7 +58,7 @@ blocks:
   - type: "weeks"
     id: "weeks"
     heading: "What happens in the eight weeks?"
-    sub: "One turn of the Longev8y Loop. The risky part comes first, while it is still cheap to stop."
+    sub: "One turn of the LONGEV8Y Loop. The risky part comes first, while it is still cheap to stop."
     weeks:
       - label: "Week 1"
         from: 1

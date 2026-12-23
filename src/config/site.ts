@@ -26,9 +26,7 @@ export function readSettings(env: Env) {
       { label: 'Facebook', url: 'https://www.facebook.com/longev8y/' },
       { label: 'GitHub', url: 'https://github.com/longev8y' },
     ],
-    // Facts still to be supplied. While empty, the contact page shows a TODO in their place.
-    streetAddress: undefined as string | undefined,
-    registration: undefined as string | undefined,
+    address: { street: 'D-1202 Surat Diamond Bourse, Khajod', city: 'Surat', region: 'Gujarat', postcode: '395007' },
     gtmId: get('PUBLIC_GTM_ID'),
     // Documentation only: GA4 is a tag inside GTM, never hard-coded, so visits are not counted twice.
     ga4Id: get('PUBLIC_GA4_ID'),
@@ -40,6 +38,9 @@ export function readSettings(env: Env) {
     whatsapp: get('PUBLIC_WHATSAPP_NUMBER'),
   };
 }
+
+/** The address on one line. In Latin letters in every language, as it is written on post and maps. */
+export const fullAddress = ({ address: a }: Pick<Settings, 'address'>): string => `${a.street}, ${a.city}, ${a.region} ${a.postcode}`;
 
 export type Settings = ReturnType<typeof readSettings>;
 

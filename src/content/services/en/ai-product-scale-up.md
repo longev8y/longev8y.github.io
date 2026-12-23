@@ -58,7 +58,7 @@ blocks:
   - type: "weeks"
     id: "weeks"
     heading: "What happens in the twelve weeks?"
-    sub: "One turn of the Longev8y Loop, with the release spread out so nobody gets a surprise."
+    sub: "One turn of the LONGEV8Y Loop, with the release spread out so nobody gets a surprise."
     weeks:
       - label: "Weeks 1–2"
         from: 1

@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { people } from '../../src/config/people.ts';
-import { site } from '../../src/config/site.ts';
 import { variants } from './variants.ts';
 
 const bare = `http://localhost:${variants.bare.port}`;
@@ -44,12 +43,13 @@ test.describe('How we work', () => {
 test.describe('Contact', () => {
   test.use({ baseURL: bare });
   for (const [locale, prefix] of places) {
-    test(`${locale}: offers a way to write before any question, and marks the facts still missing`, async ({ page, request }) => {
+    test(`${locale}: offers a way to write before any question, with the office address and nothing left to fill in`, async ({ page, request }) => {
       await page.goto(`${prefix}/contact/`);
       const write = (await page.locator('main a[href^="mailto:longev8y@gmail.com?subject="]').first().boundingBox())!;
       const question = (await page.locator('main details').first().boundingBox())!;
       expect(write.y).toBeLessThan(question.y);
-      await expect(page.locator('main [data-todo]')).toHaveText([...(site.streetAddress ? [] : ['TODO: street address']), ...(site.registration ? [] : ['TODO: company registration number'])]);
+      await expect(page.locator('main')).toContainText('D-1202 Surat Diamond Bourse, Khajod, Surat, Gujarat 395007');
+      await expect(page.locator('main [data-todo]')).toHaveCount(0);
       expect(await (await request.get(`${prefix}/contact.md`)).text()).not.toContain('TODO');
     });
   }
@@ -58,7 +58,7 @@ test.describe('Contact', () => {
 test('until Calendly is set, "Book a call" on the contact page jumps to the form instead of reloading the page', async ({ page }) => {
   await page.goto(`${bare}/hi/contact/`);
   await page.locator('header a[data-event="cta_click"]').first().click();
-  await expect(page).toHaveURL(`${bare}/hi/contact/#write`);
+  await expect(page).toHaveURL(`${bare}/hi/contact/#form`);
   await expect(page.locator('main a[href^="mailto:longev8y@gmail.com?subject="]').first()).toBeInViewport();
 });
 

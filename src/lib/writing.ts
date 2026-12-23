@@ -10,6 +10,10 @@ export const wordCount = (markdown: string): number =>
     .replace(/\]\([^)]*\)/g, ']')
     .match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’.,&-][\p{L}\p{M}\p{N}]+)*/gu)?.length ?? 0;
 
+/** The brand is always written LONGEV8Y. Web and email addresses keep their own spelling. */
+export const brandProblems = (text: string): string[] =>
+  [...new Set(Array.from(text.matchAll(/(?<![\w/@.])longev8y(?!@|\.\w)/gi), (m) => m[0]))].filter((w) => w !== 'LONGEV8Y').map((w) => `write LONGEV8Y, not ${w}`);
+
 function minimumWords(page: Page): number {
   if (page.kind === 'service') return 1000;
   if (page.kind === 'article') return 1200;
@@ -29,6 +33,7 @@ export function writingProblems(page: Page, all: Page[]): string[] {
     if (words < min) problems.push(`${words} words, needs ${min}`);
     problems.push(...new Set(Array.from(markdown.matchAll(BANNED), (m) => `banned word: ${m[0]}`)));
   }
+  problems.push(...brandProblems(JSON.stringify(page.data) + page.body));
   problems.push(...page.data.faqs.filter((f) => sentences(f.answer) < 2).map((f) => `one-sentence answer: ${f.question}`));
   if (/TODO/.test(JSON.stringify(page.data)) || markdown.includes('TODO')) problems.push('TODO in the content');
   return problems;

@@ -57,7 +57,7 @@ faqs:
   - question: "Why aren’t there prices on this page?"
     answer: "Because the same words can describe very different amounts of work. How accurate it has to be and how many systems it connects to change the number more than anything else, so we quote each project in writing after one call."
   - question: "What do all four have in common?"
-    answer: "You own everything we make for you, work happens in your accounts from day one, and a founder stays on the project from the first call to the end. Each one also runs on the Longev8y Loop, so you see a score before you see a screen."
+    answer: "You own everything we make for you, work happens in your accounts from day one, and a founder stays on the project from the first call to the end. Each one also runs on the LONGEV8Y Loop, so you see a score before you see a screen."
 author: "ishan-sheth"
 published: 2026-12-22
 updated: 2026-12-22

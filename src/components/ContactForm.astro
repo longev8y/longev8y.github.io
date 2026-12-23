@@ -14,7 +14,7 @@ const { locale } = Astro.props;
 const field = 'mt-2 block w-full border border-field bg-paper px-3.5 py-3 text-base text-ink';
 const label = 'block text-base font-medium';
 ---
-<div class="border border-rule bg-paper px-5 py-6 lg:p-10">
+<div id="form" class="scroll-mt-6 border border-rule bg-paper px-5 py-6 lg:p-10">
   {site.formspreeId ? (
     <form action={`https://formspree.io/f/${site.formspreeId}`} method="POST" accept-charset="UTF-8" data-contact-form data-thanks={pathOf('thank-you', locale)} class="grid gap-5">
       <label class={label}>{t(locale, 'form.name')}<input class={field} type="text" name="name" autocomplete="name" required /></label>

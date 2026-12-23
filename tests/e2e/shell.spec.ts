@@ -80,3 +80,9 @@ test('a service name keeps the space before its last word', async ({ page }) => 
   const squeezed = await page.locator('span.whitespace-nowrap:not([data-sample] *)').evaluateAll((spans) => spans.filter((s) => /flex|grid/.test(getComputedStyle(s.parentElement!).display)).map((s) => s.parentElement!.textContent));
   expect(squeezed).toEqual([]);
 });
+
+test('the footer links to LinkedIn, X and GitHub; Instagram and Facebook are on the links page only', async ({ page }) => {
+  await page.goto('/');
+  for (const name of ['LinkedIn', 'X', 'GitHub']) await expect(page.locator('footer').getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(page.locator('footer a[href*="instagram.com"], footer a[href*="facebook.com"]')).toHaveCount(0);
+});

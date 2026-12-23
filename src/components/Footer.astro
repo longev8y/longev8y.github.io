@@ -13,6 +13,8 @@ const { page, all } = Astro.props;
 const { locale } = page;
 const to = (key: string) => pathOf(key, locale);
 const source = page.key === 'home' ? 'home' : page.kind === 'service' ? 'service' : 'page';
+// Instagram and Facebook are on the links page only.
+const social = site.social.filter((s) => ['LinkedIn', 'X', 'GitHub'].includes(s.label));
 const columns = [
   { title: t(locale, 'nav.services'), links: inLanguage(all, 'service', locale).map((p) => [p.path, p.data.crumb]) },
   { title: t(locale, 'footer.learn'), links: [[to('blog'), t(locale, 'nav.guides')], [to('glossary'), t(locale, 'nav.glossary')], [to('search'), t(locale, 'nav.search')]] },
@@ -37,9 +39,9 @@ const link = 'flex min-h-11 min-w-11 items-center text-[#f3d9db] no-underline de
       </div>
     </nav>
     <div class="small flex flex-col gap-x-6 gap-y-1 border-t border-paper/20 pt-4 pb-9 text-[#e4b9bd] sm:flex-row sm:items-center sm:justify-between">
-      <p>© {site.founded} LONGEV8Y · {t(locale, 'footer.place')}</p>
+      <p>© {site.founded} LONGEV8Y</p>
       <ul class="-mx-2 flex flex-wrap gap-x-1">
-        {site.social.map((s) => <li><a href={s.url} class={`${link} justify-center px-2`}>{s.label}</a></li>)}
+        {social.map((s) => <li><a href={s.url} class={`${link} justify-center px-2`}>{s.label}</a></li>)}
         <li><a href={to('privacy')} class={`${link} justify-center px-2`}>{t(locale, 'privacy.short')}</a></li>
         <li><a href={to('terms')} class={`${link} justify-center px-2`}>{t(locale, 'terms')}</a></li>
         <li><a href={to('links')} class={`${link} justify-center px-2`}>{all.find((p) => p.key === 'links' && p.locale === locale)?.data.crumb}</a></li>

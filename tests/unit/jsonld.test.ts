@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { site } from '../../src/config/site.ts';
 import { graphFor, serializeJsonLd } from '../../src/lib/jsonld.ts';
 import type { Page } from '../../src/lib/page.ts';
 import { article, base, makePage, service, term } from './fixtures.ts';
@@ -10,10 +9,10 @@ const node = (page: Page, type: string) => nodes(page).find((n) => n['@type'] ==
 const org = 'https://longev8y.com/#organization';
 
 describe('structured data', () => {
-  it('describes the company on every page, leaving out facts not yet supplied', () => {
+  it('describes the company on every page, with its full address', () => {
     const company = node(makePage('pages', 'hi/about', base()), 'Organization')!;
     expect(company).toMatchObject({ '@id': org, name: 'LONGEV8Y', url: 'https://longev8y.com/', foundingDate: '2026', email: 'longev8y@gmail.com' });
-    expect(company.address).toEqual({ '@type': 'PostalAddress', ...(site.streetAddress && { streetAddress: site.streetAddress }), addressLocality: 'Surat', addressRegion: 'Gujarat', addressCountry: 'IN' });
+    expect(company.address).toEqual({ '@type': 'PostalAddress', streetAddress: 'D-1202 Surat Diamond Bourse, Khajod', postalCode: '395007', addressLocality: 'Surat', addressRegion: 'Gujarat', addressCountry: 'IN' });
     expect(company.sameAs).toEqual(['https://www.linkedin.com/company/longev8y/', 'https://x.com/longev8y', 'https://www.instagram.com/longev8y/', 'https://www.facebook.com/longev8y/', 'https://github.com/longev8y']);
   });
   it('names the site languages', () => { expect(node(makePage('pages', 'en/home', base()), 'WebSite')).toMatchObject({ inLanguage: ['en', 'hi', 'gu'] }); });

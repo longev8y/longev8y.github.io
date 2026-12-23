@@ -1,7 +1,7 @@
 // The Markdown copy of a page, written from the same data the page is drawn from, so the two always match.
 import { stringify } from 'yaml';
 import { people, type PersonId } from '../config/people.ts';
-import { site } from '../config/site.ts';
+import { fullAddress, site } from '../config/site.ts';
 import { t } from '../i18n/index.ts';
 import type { Block } from './blocks.ts';
 import { headline, pathOf, type Page, type PageOf } from './page.ts';
@@ -85,7 +85,7 @@ function section(block: Block, locale: Locale, all: Page[]): string {
     case 'services': parts.push(list(inLanguage(all, 'service', locale).map((p) => `[${p.data.crumb}](${p.url}), ${p.data.timeline}: ${p.data.card}`))); break;
     case 'guides': parts.push(list(inLanguage(all, 'article', locale).map((p) => `[${headline(p)}](${p.url}): ${p.data.summary}`))); break;
     case 'terms': parts.push(list(inLanguage(all, 'term', locale).map((p) => `[${p.data.crumb}](${p.url}): ${p.data.summary}`))); break;
-    case 'contact': parts.push(list([site.email, t(locale, 'footer.place')])); break;
+    case 'contact': parts.push(list([site.email, fullAddress(site)])); break;
   }
   return parts.filter(Boolean).join('\n\n');
 }

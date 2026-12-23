@@ -36,7 +36,7 @@ describe('Markdown copy', () => {
     ['closing', { text: 'Tell us.' }, 'Tell us. [Book a call](https://longev8y.com/contact/)'],
     ['values', { sub: 'Sub' }, '### Value for Money\n\nOne useful thing before five impressive ones.'],
     ['loop', { sub: 'Sub' }, '1. **Discover:** We sit with'],
-    ['contact', { sub: 'Sub' }, 'longev8y@gmail.com'],
+    ['contact', { sub: 'Sub' }, '- longev8y@gmail.com\n- D-1202 Surat Diamond Bourse, Khajod, Surat, Gujarat 395007\n'],
   ])('includes the %s section', (type, fields, want) => {
     const md = toMarkdown(about({ blocks: [{ type, heading: 'The heading', ...fields }] }), []);
     expect(md).toContain('## The heading');

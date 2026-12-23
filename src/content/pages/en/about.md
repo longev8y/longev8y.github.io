@@ -52,7 +52,7 @@ blocks:
           - "Startups, scale-ups and enterprises"
       - name: "How we work"
         cells:
-          - "The Longev8y Loop: Discover, Prove, Build, Evolve"
+          - "The LONGEV8Y Loop: Discover, Prove, Build, Evolve"
       - name: "Who owns the work"
         cells:
           - "You do, in your own accounts, from day one"

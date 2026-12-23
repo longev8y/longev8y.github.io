@@ -236,7 +236,7 @@ components:
           - { name: heading, component: heading }
           - { name: sub, component: sub }
       - name: loop
-        label: The Longev8y Loop
+        label: The LONGEV8Y Loop
         fields:
           - { name: id, component: id }
           - { name: heading, component: heading }

@@ -14,7 +14,7 @@ const day = (date: Date) => date.toISOString().slice(0, 10);
 const organization = (): Organization => ({
   '@type': 'Organization', '@id': orgId, name: site.name, url: `${site.url}/`, email: site.email, foundingDate: site.founded,
   logo: { '@type': 'ImageObject', url: `${site.url}/logo.png`, width: '512', height: '512' },
-  address: { '@type': 'PostalAddress', ...(site.streetAddress && { streetAddress: site.streetAddress }), addressLocality: 'Surat', addressRegion: 'Gujarat', addressCountry: 'IN' },
+  address: { '@type': 'PostalAddress', streetAddress: site.address.street, postalCode: site.address.postcode, addressLocality: site.address.city, addressRegion: site.address.region, addressCountry: 'IN' },
   sameAs: site.social.map((s) => s.url),
 });
 

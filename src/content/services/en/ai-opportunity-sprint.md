@@ -56,7 +56,7 @@ blocks:
   - type: "weeks"
     id: "weeks"
     heading: "What happens in the ten days?"
-    sub: "The first two steps of the Longev8y Loop, Discover and Prove, one working week each."
+    sub: "The first two steps of the LONGEV8Y Loop, Discover and Prove, one working week each."
     weeks:
       - label: "Days 1–3"
         from: 1

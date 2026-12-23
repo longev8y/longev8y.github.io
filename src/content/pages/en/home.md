@@ -73,7 +73,7 @@ blocks:
     heading: "What does the 8 stand for?"
     sub: "Three values that hold each other up. Take one away and the other two fail."
   - type: "loop"
-    heading: "How does the Longev8y Loop work?"
+    heading: "How does the LONGEV8Y Loop work?"
     sub: "Four steps, taken from the 8 in our name. Lay it on its side and it never ends."
   - type: "start"
     heading: "How do you start?"

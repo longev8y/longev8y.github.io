@@ -42,7 +42,7 @@ Copy `.env.example` to `.env` and fill in what you have. Nothing is required: ea
 | `PUBLIC_BEEHIIV_LANG_FIELD` | Name of a beehiiv custom field that should receive `en`, `hi` or `gu` | The language is not passed on |
 | `PUBLIC_WHATSAPP_NUMBER` | Number with country code | The WhatsApp button is left out of the links page |
 
-The street address and the company registration number go in `src/config/site.ts`. Until then the contact page shows a TODO in their place.
+The address is in `src/config/site.ts`.
 
 ### Google Tag Manager and GA4
 
@@ -85,6 +85,7 @@ The form is sent in the background, and then the visitor sees our own thank-you 
 - English titles have 50 to 60 characters and descriptions 140 to 160. Hindi and Gujarati have the same maximums and no minimum.
 - Service pages have at least 1,000 English words, guides 1,200, How we work 900, About 600 and glossary terms 250.
 - Every answer has at least two sentences.
+- The brand is always written LONGEV8Y, except in web and email addresses.
 - These words are not allowed: seamless, robust, cutting-edge, leverage, unlock, empower, transform, solution, journey, production-ready.
 - Every page exists in all three languages. A missing one stops the build.
 
@@ -122,7 +123,7 @@ Sections of a page are the `blocks` list in its file. `src/lib/blocks.ts` names 
 
 ## Before launch
 
-- Portraits and bios of both founders, the street address and the registration number. Each shows as a TODO on the page until it is there.
+- Portraits and bios of both founders. Each shows as a TODO on the page until it is there.
 - A legal review of the Privacy and Terms pages. Afterwards remove the note in `src/views/BlocksView.astro`.
 - A fluent reader for Hindi and Gujarati: `npm run unreviewed`.
 - The settings above, at least Calendly and Formspree.

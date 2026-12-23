@@ -10,6 +10,6 @@ import Button from './Button.astro';
 interface Props { locale: Locale; label?: string; kind?: 'main' | 'outline' | 'white'; small?: boolean; class?: string }
 const { locale, label = t(locale, 'cta.book'), ...rest } = Astro.props;
 // On the contact page itself, a link to the contact page would do nothing, so the button jumps to the form.
-const to = !site.calendlyUrl && Astro.url.pathname === pathOf('contact', locale) ? '#write' : bookingHref(locale);
+const to = !site.calendlyUrl && Astro.url.pathname === pathOf('contact', locale) ? '#form' : bookingHref(locale);
 ---
 <Button to={to} label={label} data-calendly={site.calendlyUrl ? '' : undefined} {...rest} />

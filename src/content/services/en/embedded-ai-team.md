@@ -35,7 +35,7 @@ blocks:
   - type: "define"
     heading: "What is an embedded AI product team?"
     lead: "An embedded AI product team is an outside team that works as part of yours: the same tracker, the same code, the same meetings."
-    text: "You set the priorities. We turn them into features, one job at a time, using the Longev8y Loop. Nothing waits in a handover document, because the work was never kept anywhere else."
+    text: "You set the priorities. We turn them into features, one job at a time, using the LONGEV8Y Loop. Nothing waits in a handover document, because the work was never kept anywhere else."
   - type: "keep"
     heading: "What do you get every month?"
     sub: "Work your users can see, and one page that says what it did."
@@ -58,7 +58,7 @@ blocks:
   - type: "weeks"
     id: "month"
     heading: "How does a month work?"
-    sub: "Four weeks is one turn of the Longev8y Loop. Bigger jobs take more than one."
+    sub: "Four weeks is one turn of the LONGEV8Y Loop. Bigger jobs take more than one."
     weeks:
       - label: "Week 1"
         from: 1
