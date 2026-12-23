@@ -1,0 +1,26 @@
+---
+import { people } from '../../config/people.ts';
+import { formatDate, t } from '../../i18n/index.ts';
+import type { BlockOf } from '../../lib/blocks.ts';
+import { inLanguage } from '../../lib/markdown.ts';
+import { headline, pathOf, type Page } from '../../lib/page.ts';
+import Button from '../Button.astro';
+import Cover from '../Cover.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'guides'>; page: Page; all: Page[] }
+const { block, page: { locale }, all } = Astro.props;
+const guides = inLanguage(all, 'article', locale).slice(0, 3);
+---
+<SectionHead heading={block.heading} sub={block.sub}><Button to={pathOf('blog', locale)} label={t(locale, 'cta.guides')} kind="outline" /></SectionHead>
+<ul data-pagefind-ignore class="grid gap-10 lg:grid-cols-3 lg:gap-8">
+  {guides.map((g) => (
+    <li class="group relative">
+      <Cover kind={g.data.cover} />
+      <p class="small mt-4.5 font-medium text-red">{t(locale, `category.${g.data.category}`)}</p>
+      <h3 class="h3 mt-1.5 mb-2.5"><a href={g.path} class="no-underline decoration-1 underline-offset-4 group-hover:underline after:absolute after:inset-0"><Text value={headline(g)} /></a></h3>
+      <p class="small text-grey">{people[g.data.author].name} · {t(locale, 'article.updated')} {formatDate(g.data.updated, locale)}</p>
+    </li>
+  ))}
+</ul>

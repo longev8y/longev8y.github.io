@@ -1,0 +1,64 @@
+---
+// Draws a page's sections in order, alternating white and off-white, with the questions where they belong.
+import type { Block } from '../lib/blocks.ts';
+import { splitAtQuestions, studiesOn } from '../lib/markdown.ts';
+import type { Page } from '../lib/page.ts';
+import CaseStudies from './blocks/CaseStudies.astro';
+import Closing from './blocks/Closing.astro';
+import Contact from './blocks/Contact.astro';
+import Define from './blocks/Define.astro';
+import Fit from './blocks/Fit.astro';
+import Founders from './blocks/Founders.astro';
+import Guides from './blocks/Guides.astro';
+import Jobs from './blocks/Jobs.astro';
+import Keep from './blocks/Keep.astro';
+import Loop from './blocks/Loop.astro';
+import Samples from './blocks/Samples.astro';
+import Services from './blocks/Services.astro';
+import Start from './blocks/Start.astro';
+import Table from './blocks/Table.astro';
+import Terms from './blocks/Terms.astro';
+import Values from './blocks/Values.astro';
+import Weeks from './blocks/Weeks.astro';
+import Faq from './Faq.astro';
+import Section from './Section.astro';
+
+type Tone = 'paper' | 'off';
+interface Props { page: Page; all: Page[]; first?: Tone }
+const { page, all, first = 'paper' } = Astro.props;
+const [before, after] = splitAtQuestions(page.data.blocks);
+const studies = studiesOn(page, all);
+
+let next: Tone = first;
+const take = (): Tone => { const tone = next; next = tone === 'paper' ? 'off' : 'paper'; return tone; };
+// The values band is white with its own colours, and the section after it starts white again.
+const toned = (blocks: Block[]) => blocks.map((block) => {
+  if (block.type !== 'values') return { block, tone: take() };
+  next = 'paper';
+  return { block, tone: 'paper' as Tone };
+});
+const top = toned(before), questions = page.data.faqs.length ? take() : 'paper', bottom = toned(after);
+---
+{[top, 'questions' as const, bottom].map((group) => group === 'questions'
+  ? <><slot name="before-questions" /><Faq faqs={page.data.faqs} locale={page.locale} tone={questions} /><slot name="after-questions" /></>
+  : group.map(({ block, tone }) => block.type === 'values'
+    ? <section id={block.id} class="pt-20"><Values block={block} page={page} /></section>
+    : block.type === 'closing' ? <Closing block={block} page={page} />
+    : (
+      <Section tone={tone} id={block.id}>
+        {block.type === 'jobs' && <Jobs block={block} page={page} />}
+        {block.type === 'samples' && (studies.length ? <CaseStudies studies={studies} /> : <Samples block={block} page={page} />)}
+        {block.type === 'services' && <Services block={block} page={page} all={all} />}
+        {block.type === 'loop' && <Loop block={block} page={page} />}
+        {block.type === 'start' && <Start block={block} page={page} />}
+        {block.type === 'founders' && <Founders block={block} page={page} />}
+        {block.type === 'guides' && <Guides block={block} page={page} all={all} />}
+        {block.type === 'contact' && <Contact block={block} page={page} />}
+        {block.type === 'define' && <Define block={block} />}
+        {block.type === 'keep' && <Keep block={block} />}
+        {block.type === 'weeks' && <Weeks block={block} />}
+        {block.type === 'table' && <Table block={block} />}
+        {block.type === 'terms' && <Terms block={block} page={page} all={all} />}
+        {block.type === 'fit' && <Fit block={block} />}
+      </Section>
+    )))}

@@ -1,0 +1,41 @@
+---
+import Answer from '../components/Answer.astro';
+import Blocks from '../components/Blocks.astro';
+import BookCall from '../components/BookCall.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Eight from '../components/Eight.astro';
+import Facts from '../components/Facts.astro';
+import Headline from '../components/Headline.astro';
+import Related from '../components/Related.astro';
+import Sample from '../components/Sample.astro';
+import TextLink from '../components/TextLink.astro';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import type { Page, PageOf } from '../lib/page.ts';
+
+interface Props { page: PageOf<'service'>; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+---
+<Base page={page} all={all}>
+  <div class="relative lg:grid lg:min-h-160 lg:grid-cols-[1fr_calc(50%-2.5rem)]">
+    <div class="wrap lg:mr-16 lg:ml-[max(1.5rem,calc(50vw-35rem))] lg:w-auto">
+      <div class="pt-5 pb-10 lg:pt-11 lg:pb-18">
+        <Breadcrumbs page={page} />
+        <Headline h1={data.h1} class="mt-3.5 lg:mt-5 lg:text-[3rem] xl:text-[3.625rem] lg:lang-gu:text-[2.625rem] lg:lang-hi:text-[2.625rem] xl:lang-gu:text-[3.125rem] xl:lang-hi:text-[3.125rem]" />
+        <Answer answer={data.answer} class="mt-5.5" />
+        <div class="mt-7.5 flex flex-col items-start gap-2.5 lg:mt-9 lg:flex-row lg:items-center lg:gap-7">
+          <BookCall locale={locale} class="min-w-57.5 lg:min-w-55" />
+          <TextLink to={data.jump.to} label={data.jump.label} />
+        </div>
+      </div>
+    </div>
+    <div class="relative overflow-hidden bg-[linear-gradient(125deg,#6e131d,#ba2835_60%,#cf3e4b)] px-6 pt-8 lg:pt-14 lg:pr-[max(1.5rem,calc(50vw-35rem))] lg:pl-14">
+      <Eight class="absolute -top-22 -right-32 w-105 text-paper opacity-14" />
+      <Sample name={data.sample} locale={locale} class="relative" />
+      <p class="small relative py-4 text-paper">{t(locale, ['map', 'cases', 'note'].includes(data.sample) ? 'sample.madeDocument' : 'sample.made')}</p>
+    </div>
+  </div>
+  <div class="border-t border-rule"><div class="wrap border-b border-rule [&>dl]:w-full"><Facts facts={data.facts} /></div></div>
+  <Blocks page={page} all={all}><Related slot="after-questions" page={page} all={all} keys={data.related} /></Blocks>
+</Base>

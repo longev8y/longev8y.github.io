@@ -1,0 +1,25 @@
+---
+// One per page. The beehiiv form loads as it comes near, into a box that already has its height; the link under it always works.
+import { t } from '../i18n/index.ts';
+import { newsletterEmbed, subscribeHref, type Source } from '../lib/links.ts';
+import { pathOf } from '../lib/page.ts';
+import type { Locale } from '../lib/paths.ts';
+import Button from './Button.astro';
+
+interface Props { locale: Locale; source: Source; class?: string }
+const { locale, source, class: className } = Astro.props;
+const embed = newsletterEmbed(source, locale), href = subscribeHref(source, locale);
+---
+<section data-newsletter aria-label={t(locale, 'newsletter.title')} class:list={['on-red relative grid border border-paper/20 bg-wine text-paper lg:grid-cols-2', className]}>
+  <div class="px-6 py-8 lg:p-14">
+    <h2 class="h2 text-[2rem] lg:text-[2.625rem]">{t(locale, 'newsletter.title')}</h2>
+    <p class="mt-3 text-[#f0cdd0]">{t(locale, 'newsletter.text')}</p>
+  </div>
+  <div class="flex flex-col justify-center gap-3 border-t border-paper/20 px-6 py-8 lg:border-t-0 lg:border-l lg:p-14">
+    {embed && <div data-embed={JSON.stringify(embed)} data-title={t(locale, 'newsletter.form')} class="min-h-56"></div>}
+    {embed
+      ? <a href={href} data-event="newsletter_signup_click" data-label={source} class="inline-flex min-h-11 items-center self-start font-medium underline underline-offset-4">{t(locale, 'newsletter.page')}</a>
+      : <Button to={href} label={t(locale, 'newsletter.button')} kind="white" event="newsletter_signup_click" data-label={source} />}
+    <p class="small text-[#e4b9bd]">{t(locale, 'newsletter.privacy')} <a class="underline underline-offset-4" href={pathOf('privacy', locale)}>{t(locale, 'privacy')}</a></p>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+---
+// Guides as a ruled list. With `large`, the first one opens the list at full size.
+import { people } from '../config/people.ts';
+import { formatDate, t } from '../i18n/index.ts';
+import { headline, type PageOf } from '../lib/page.ts';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+import Text from './Text.astro';
+
+interface Props { guides: PageOf<'article'>[]; large?: boolean; level?: 2 | 3 }
+const { guides, large = false, level = 2 } = Astro.props;
+const Title = `h${level}` as const;
+const [first, rest] = large ? [guides[0], guides.slice(1)] : [undefined, guides];
+const link = 'no-underline decoration-1 underline-offset-[6px] group-hover:underline after:absolute after:inset-0';
+const by = ({ data, locale }: PageOf<'article'>) => `${people[data.author].name} · ${t(locale, 'article.updated')} ${formatDate(data.updated, locale)}`;
+---
+<div data-guides data-pagefind-ignore>
+  {first && (
+    <article class="group relative grid gap-7 lg:grid-cols-[1.45fr_1fr] lg:items-center lg:gap-14">
+      <Cover kind={first.data.cover} wide />
+      <div>
+        <p class="font-medium text-red">{t(first.locale, `category.${first.data.category}`)}</p>
+        <Title class="h2 mt-3 lg:text-[2.625rem] lg:lang-gu:text-[2.25rem] lg:lang-hi:text-[2.25rem]"><a href={first.path} class={link}><Text value={headline(first)} /></a></Title>
+        <p class="mt-4 text-lg/[1.55] text-grey"><Text value={first.data.summary} /></p>
+        <p class="small mt-4 text-grey">{by(first)}</p>
+      </div>
+    </article>
+  )}
+  {rest.length > 0 && (
+    <ul class:list={['border-b border-rule-strong', first && 'mt-14 lg:mt-20']}>
+      {rest.map((g) => (
+        <li class="group relative grid gap-5 border-t border-rule-strong py-7 sm:grid-cols-[12rem_1fr] sm:items-center lg:grid-cols-[17rem_1fr_auto] lg:gap-12 lg:py-9">
+          <Cover kind={g.data.cover} />
+          <div>
+            <p class="small font-medium text-red">{t(g.locale, `category.${g.data.category}`)}</p>
+            <Title class="h3 mt-1.5 lg:text-[1.75rem]"><a href={g.path} class={link}><Text value={headline(g)} /></a></Title>
+            <p class="mt-2.5 text-grey"><Text value={g.data.summary} /></p>
+            <p class="small mt-2.5 text-grey">{by(g)}</p>
+          </div>
+          <Icon name="arrow-right" class="hidden size-6 text-red transition-transform duration-200 group-hover:translate-x-1 lg:block" />
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

@@ -1,0 +1,18 @@
+---
+import { t } from '../../i18n/index.ts';
+import type { BlockOf } from '../../lib/blocks.ts';
+import { pathOf, type Page } from '../../lib/page.ts';
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'jobs'>; page: Page }
+const { block, page: { locale } } = Astro.props;
+---
+<SectionHead heading={block.heading} sub={block.sub}><Button to={pathOf('services', locale)} label={t(locale, 'cta.services')} kind="outline" /></SectionHead>
+<ul class="grid grid-cols-2 gap-px border border-rule-strong bg-rule-strong sm:grid-cols-3 lg:grid-cols-4">
+  {block.items.map((item) => (
+    <li class="flex min-h-34 flex-col justify-between gap-4.5 bg-paper px-4 pt-5 pb-5.5 text-base/[1.35] text-pretty lg:min-h-42 lg:p-6 lg:text-lg/[1.35]"><Icon name={item.icon} class="size-6.5 text-red lg:size-7" /><span><Text value={item.text} /></span></li>
+  ))}
+</ul>

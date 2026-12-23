@@ -1,0 +1,36 @@
+---
+// One client project: the problem, what we built, what it was built with and what changed.
+import Answer from '../components/Answer.astro';
+import Blocks from '../components/Blocks.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Eight from '../components/Eight.astro';
+import Headline from '../components/Headline.astro';
+import Section from '../components/Section.astro';
+import Text from '../components/Text.astro';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import type { Page, PageOf } from '../lib/page.ts';
+
+interface Props { page: PageOf<'caseStudy'>; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+const rows = [['case.problem', data.problem], ['case.approach', data.approach]] as const;
+const row = 'grid gap-4 py-9 lg:grid-cols-[25rem_1fr] lg:gap-28 lg:py-13';
+---
+<Base page={page} all={all}>
+  <div class="relative overflow-hidden">
+    <Eight class="absolute top-0 right-[max(-9rem,calc(50vw-50rem))] hidden w-115 text-blush lg:block" />
+    <div class="wrap relative pt-5 pb-16 lg:pt-11 lg:pb-24">
+      <Breadcrumbs page={page} class="mb-4 lg:mb-6" />
+      <p class="mb-3 font-medium text-red"><span class="sr-only">{t(locale, 'case.client')}: </span>{data.client}</p>
+      <Headline h1={data.h1} class="max-w-[12.5em]" />
+      <Answer answer={data.answer} class="mt-6 max-w-[34em]" />
+    </div>
+  </div>
+  <Section tone="off">
+    {rows.map(([label, value]) => <div class={`${row} border-t border-rule-strong`}><h2 class="h2 lg:text-[2.25rem]">{t(locale, label)}</h2><p class="max-w-[38em] text-lg/[1.65]"><Text value={value} /></p></div>)}
+    <div class={`${row} border-t border-rule-strong`}><h2 class="h2 lg:text-[2.25rem]">{t(locale, 'case.stack')}</h2><ul class="flex flex-wrap gap-2.5">{data.stack.map((s) => <li class="border border-rule-strong bg-paper px-3.5 py-1.5">{s}</li>)}</ul></div>
+    <div class={`${row} border-l-4 border-red bg-blush px-5.5 lg:px-10`}><h2 class="h2 text-red lg:text-[2.25rem]">{t(locale, 'case.result')}</h2><p class="max-w-[38em] text-[1.375rem]/[1.45] font-stretch-103%"><Text value={data.result} /></p></div>
+  </Section>
+  <Blocks page={page} all={all} />
+</Base>

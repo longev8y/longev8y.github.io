@@ -1,0 +1,7 @@
+---
+import Text from './Text.astro';
+
+interface Props { h1: { ink: string; red?: string }; class?: string }
+const { h1, class: className } = Astro.props;
+---
+<h1 class:list={['h1', className]}><Text value={h1.ink} />{h1.red && <> <span class="block text-red"><Text value={h1.red} /></span></>}</h1>

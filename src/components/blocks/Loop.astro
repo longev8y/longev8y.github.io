@@ -1,0 +1,46 @@
+---
+import { t } from '../../i18n/index.ts';
+import type { BlockOf } from '../../lib/blocks.ts';
+import { LOOP_STEPS, loopParts } from '../../lib/markdown.ts';
+import type { Page } from '../../lib/page.ts';
+import Drawing from '../Drawing.astro';
+import Eight from '../Eight.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'loop'>; page: Page }
+const { block, page: { locale } } = Astro.props;
+const drawings = { discover: 'find', prove: 'prove', build: 'build' } as const;
+---
+<div class="mb-10 grid gap-7 lg:mb-15 lg:grid-cols-[1fr_23.25rem] lg:items-end">
+  <div><h2 class="h2"><Text value={block.heading} /></h2><p class="sub mt-3.5"><Text value={block.sub} /></p></div>
+  <Eight side class="w-62 text-red lg:w-93" />
+</div>
+{block.detail ? (
+  <ol>
+    {LOOP_STEPS.map((step, i) => {
+      const parts = loopParts(block.detail![i]!, step, locale), gate = parts.pop()!;
+      return (
+        <li data-step class="grid gap-8 border-t border-rule-strong py-10 last:pb-0 lg:grid-cols-[21rem_1fr] lg:gap-24 lg:py-16">
+          <div>
+            <div class="mb-6 h-18">{step === 'evolve' ? <Eight side class="w-27 text-red" /> : <Drawing name={drawings[step]} class="w-34" />}</div>
+            <h3 class="h2"><Text value={t(locale, `loop.${step}.title`)} /></h3>
+            <p class="mt-3 text-grey"><Text value={t(locale, `loop.${step}.text`)} /></p>
+          </div>
+          <dl class="grid content-start gap-7">
+            {parts.map((p) => <div class="grid gap-1 lg:grid-cols-[8.5rem_1fr] lg:gap-8"><dt class="font-medium"><Text value={p.label} /></dt><dd class="text-grey"><Text value={p.text} /></dd></div>)}
+            <div class="grid gap-1 border-l-4 border-red bg-blush px-5.5 py-5 lg:-ml-8 lg:grid-cols-[8.5rem_1fr] lg:gap-8 lg:px-7"><dt class="font-medium text-red"><Text value={gate.label} /></dt><dd><Text value={gate.text} /></dd></div>
+          </dl>
+        </li>
+      );
+    })}
+  </ol>
+) : <ol class="grid gap-9 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+  {LOOP_STEPS.map((step) => (
+    <li class="flex flex-col border-t border-rule-strong pt-5.5">
+      <div class="mb-5 h-14.5">{step === 'evolve' ? <Eight side class="w-21.5 text-red" /> : <Drawing name={drawings[step]} class="w-27" />}</div>
+      <h3 class="h3"><Text value={t(locale, `loop.${step}.title`)} /></h3>
+      <p class="mt-2.5 text-grey"><Text value={t(locale, `loop.${step}.text`)} /></p>
+      <p class="mt-auto pt-4 text-base text-balance"><b class="font-medium text-red">{t(locale, `loop.${step}.gateLabel`)}</b> <Text value={t(locale, `loop.${step}.gate`)} /></p>
+    </li>
+  ))}
+</ol>}

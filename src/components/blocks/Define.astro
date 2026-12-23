@@ -1,0 +1,16 @@
+---
+import type { BlockOf } from '../../lib/blocks.ts';
+import Eight from '../Eight.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'define'> }
+const { block } = Astro.props;
+const large = 'text-[1.375rem]/[1.45] font-stretch-103% lg:text-[1.6875rem]/[1.42]';
+---
+<div class="grid gap-7 lg:grid-cols-[25rem_1fr] lg:gap-28">
+  <div><h2 class="h2"><Text value={block.heading} /></h2>{block.eight && <Eight gradient class="mt-9 w-44 lg:mt-12 lg:w-66" />}</div>
+  {/* A long explanation tires the eye in large type, so only its opening line keeps the size. */}
+  {block.text.length > 250
+    ? <div><p class:list={[large, 'font-[450]']}><Text value={block.lead} /></p><p class="mt-5 max-w-[36em] text-lg/[1.65] text-grey lg:mt-6 lg:text-xl/[1.65]"><Text value={block.text} /></p></div>
+    : <p class:list={[large, 'text-grey']}><b class="font-[450] text-ink"><Text value={block.lead} /></b> <Text value={block.text} /></p>}
+</div>

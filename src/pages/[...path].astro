@@ -1,0 +1,34 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getPages } from '../lib/get-pages.ts';
+import type { Page } from '../lib/page.ts';
+import ArticleView from '../views/ArticleView.astro';
+import AuthorView from '../views/AuthorView.astro';
+import BlocksView from '../views/BlocksView.astro';
+import CaseStudyView from '../views/CaseStudyView.astro';
+import CasesView from '../views/CasesView.astro';
+import CategoryView from '../views/CategoryView.astro';
+import HomeView from '../views/HomeView.astro';
+import SearchView from '../views/SearchView.astro';
+import ServiceView from '../views/ServiceView.astro';
+import TermView from '../views/TermView.astro';
+
+export const getStaticPaths = (async () => {
+  const all = await getPages();
+  // The links page has its own route.
+  return all.filter((p) => p.key !== 'links').map((page) => ({ params: { path: page.path.replace(/^\/|\/$/g, '') || undefined }, props: { page, all } }));
+}) satisfies GetStaticPaths;
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+---
+{page.kind === 'service' ? <ServiceView page={page} all={all} />
+  : page.kind === 'article' ? <ArticleView page={page} all={all} />
+  : page.kind === 'term' ? <TermView page={page} all={all} />
+  : page.kind === 'caseStudy' ? <CaseStudyView page={page} all={all} />
+  : page.kind === 'page' && page.data.view === 'cases' ? <CasesView page={page} all={all} />
+  : page.kind === 'page' && page.data.view === 'home' ? <HomeView page={page} all={all} />
+  : page.kind === 'page' && page.data.view === 'search' ? <SearchView page={page} all={all} />
+  : page.kind === 'page' && page.data.view === 'category' ? <CategoryView page={page} all={all} />
+  : page.kind === 'page' && page.data.view === 'author' ? <AuthorView page={page} all={all} />
+  : <BlocksView page={page} all={all} />}

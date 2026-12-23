@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import Text from './Text.astro';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> { to: string; label: string; kind?: 'main' | 'outline' | 'white'; small?: boolean; event?: string }
+const { to, label, kind = 'main', small = false, event = 'cta_click', class: className, 'data-label': tracked = label, ...rest } = Astro.props;
+const looks = {
+  main: 'bg-red text-paper hover:bg-deep',
+  outline: 'text-ink ring-1 ring-inset ring-rule-strong hover:ring-ink',
+  white: 'bg-paper text-red hover:bg-blush',
+};
+---
+<a href={to} data-event={event} data-label={tracked} {...rest}
+  class:list={['group inline-flex items-center justify-between font-medium no-underline transition-colors duration-200', small ? 'min-h-11 px-4 text-[0.9375rem]' : 'min-h-13.5 gap-9 px-5 text-base', looks[kind], className]}>
+  <Text value={label} />{!small && <Icon name="arrow-right" class="size-4.5 transition-transform duration-200 group-hover:translate-x-1" />}
+</a>

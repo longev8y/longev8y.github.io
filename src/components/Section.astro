@@ -1,0 +1,5 @@
+---
+interface Props { tone?: 'paper' | 'off'; id?: string; class?: string }
+const { tone = 'paper', id, class: className } = Astro.props;
+---
+<section id={id} class:list={['py-20 lg:py-32', tone === 'off' && 'bg-off', className]}><div class="wrap"><slot /></div></section>

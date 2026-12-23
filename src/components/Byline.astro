@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets';
+import { people } from '../config/people.ts';
+import { formatDate, t } from '../i18n/index.ts';
+import { pathOf, type PageOf } from '../lib/page.ts';
+import Eight from './Eight.astro';
+import Text from './Text.astro';
+import TextLink from './TextLink.astro';
+import Todo from './Todo.astro';
+
+interface Props { page: PageOf<'article'>; class?: string }
+const { page: { data, locale }, class: className } = Astro.props;
+const who = people[data.author];
+const dates = [['article.published', data.published], ['article.updated', data.updated]] as const;
+---
+<div data-byline class:list={['flex flex-col gap-5 border-y border-rule-strong py-6 lg:flex-row lg:items-center lg:justify-between', className]}>
+  <div class="flex items-start gap-4">
+    {who.photo
+      ? <Picture src={who.photo} alt="" widths={[80, 160]} sizes="80px" formats={['avif', 'webp']} class="size-20 object-cover" />
+      : <span class="relative block size-20 shrink-0 overflow-hidden bg-[linear-gradient(160deg,#ba2835,#6e131d)]" aria-hidden="true"><Eight class="absolute top-2 left-4.5 w-11 text-paper opacity-60" /></span>}
+    <div>
+      <p class="font-medium"><span class="sr-only">{t(locale, 'article.by')} </span><a href={pathOf(`authors/${data.author}`, locale)} class="underline decoration-1 underline-offset-4 hover:decoration-2">{who.name}</a></p>
+      <p class="small text-grey"><Text value={t(locale, who.roleKey)} /> · <Text value={`${who.years} ${t(locale, 'founder.years')}`} /></p>
+      <div class="flex flex-wrap items-center gap-x-4"><TextLink to={who.linkedin} label={t(locale, 'founder.linkedin')} arrow={false} class="text-[0.9375rem]" />{!who.photo && <Todo what={`portrait of ${who.name.split(' ')[0]}`} />}</div>
+    </div>
+  </div>
+  <p class="small grid gap-1 text-grey lg:text-right">{dates.map(([label, date]) => <span>{t(locale, label)}: <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, locale)}</time></span>)}</p>
+</div>

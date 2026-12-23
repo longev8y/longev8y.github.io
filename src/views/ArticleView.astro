@@ -1,0 +1,49 @@
+---
+import { getEntry, render } from 'astro:content';
+import Answer from '../components/Answer.astro';
+import AuthorBox from '../components/AuthorBox.astro';
+import Blocks from '../components/Blocks.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Byline from '../components/Byline.astro';
+import Contents from '../components/Contents.astro';
+import Cover from '../components/Cover.astro';
+import Headline from '../components/Headline.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+import Related from '../components/Related.astro';
+import Tldr from '../components/Tldr.astro';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { inLanguage } from '../lib/markdown.ts';
+import { pathOf, type Page, type PageOf } from '../lib/page.ts';
+
+interface Props { page: PageOf<'article'>; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+const entry = await getEntry('articles', `${locale}/${page.id}`);
+const { Content, headings } = await render(entry!);
+const next = [`services/${data.service}`, ...inLanguage(all, 'article', locale).filter((a) => a.key !== page.key).slice(0, 2).map((a) => a.key)];
+---
+<Base page={page} all={all}>
+  <article>
+    <div class="wrap pt-5 lg:pt-11">
+      <Breadcrumbs page={page} />
+      <p class="mt-3 lg:mt-6"><a href={pathOf(`blog/category/${data.category}`, locale)} class="inline-flex min-h-11 items-center font-medium text-red no-underline underline-offset-4 hover:underline">{t(locale, `category.${data.category}`)}</a></p>
+      <Headline h1={data.h1} class="max-w-[15em] lg:text-[3.625rem] lg:lang-gu:text-[3rem] lg:lang-hi:text-[3rem]" />
+      <Answer answer={data.answer} class="mt-6 max-w-[38em]" />
+      <Byline page={page} class="mt-9" />
+      <Cover kind={data.cover} wide class="mt-9 lg:mt-12" />
+    </div>
+    <div class="wrap grid py-12 lg:grid-cols-[17rem_minmax(0,42.5rem)] lg:gap-24 lg:py-20">
+      <Contents headings={headings} locale={locale} />
+      <div>
+        <Tldr points={data.tldr} locale={locale} />
+        <div class="prose"><Content /></div>
+      </div>
+    </div>
+  </article>
+  <Blocks page={page} all={all} first="off"><Related slot="after-questions" page={page} all={all} keys={next} /></Blocks>
+  <div class="wrap pb-20 lg:pb-32">
+    <AuthorBox id={data.author} locale={locale} />
+    <NewsletterSignup locale={locale} source="article" class="mt-9 lg:mt-12" />
+  </div>
+</Base>

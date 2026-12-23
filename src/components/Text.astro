@@ -1,0 +1,6 @@
+---
+import { typeset } from '../lib/typeset.ts';
+
+interface Props { value: string }
+---
+<span set:html={typeset(Astro.props.value)} />

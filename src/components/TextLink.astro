@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import Text from './Text.astro';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> { to: string; label: string; arrow?: boolean }
+const { to, label, arrow = true, class: className, ...rest } = Astro.props;
+---
+<a href={to} {...rest} class:list={['group inline-flex min-h-11 items-center gap-2.5 pointer-coarse:min-w-11 text-base font-medium underline decoration-1 underline-offset-[5px] transition-colors duration-200 hover:decoration-2', className]}>
+  <span><Text value={label} /></span>{arrow && <Icon name="arrow-right" class="size-4.5 transition-transform duration-200 group-hover:translate-x-1" />}
+</a>

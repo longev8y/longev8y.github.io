@@ -1,0 +1,39 @@
+---
+// The general page: headline, direct answer, sections, any Markdown body, then questions.
+import { getEntry, render } from 'astro:content';
+import Answer from '../components/Answer.astro';
+import Blocks from '../components/Blocks.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Contents from '../components/Contents.astro';
+import Eight from '../components/Eight.astro';
+import Headline from '../components/Headline.astro';
+import Todo from '../components/Todo.astro';
+import { formatDate, t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import type { Page } from '../lib/page.ts';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+const legal = page.key === 'privacy' || page.key === 'terms';
+const entry = page.kind === 'page' && page.body.trim() ? await getEntry('pages', `${page.locale}/${page.id}`) : undefined;
+const body = entry && (await render(entry));
+---
+<Base page={page} all={all}>
+  <div class="relative overflow-hidden">
+    <Eight class="absolute top-0 right-[max(-9rem,calc(50vw-50rem))] hidden w-115 text-blush lg:block" />
+    <div class="wrap relative pt-5 pb-16 lg:pt-11 lg:pb-24">
+      <Breadcrumbs page={page} class="mb-4 lg:mb-6" />
+      <Headline h1={page.data.h1} class="max-w-[12.5em]" />
+      <Answer answer={page.data.answer} class="mt-6 max-w-[34em]" />
+      {legal && <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-base text-grey"><span>{t(page.locale, 'article.updated')} <time datetime={page.data.updated.toISOString().slice(0, 10)}>{formatDate(page.data.updated, page.locale)}</time></span><Todo what="legal review before launch" /></p>}
+    </div>
+  </div>
+  <slot />
+  {body && (
+    <div class="wrap grid pb-20 lg:grid-cols-[17rem_minmax(0,42.5rem)] lg:gap-24 lg:pb-32">
+      <Contents headings={body.headings} locale={page.locale} title={t(page.locale, 'page.contents')} />
+      <div class="prose"><body.Content /></div>
+    </div>
+  )}
+  <Blocks page={page} all={all} first="off" />
+</Base>

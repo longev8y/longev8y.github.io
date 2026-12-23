@@ -1,0 +1,18 @@
+---
+import type { BlockOf } from '../../lib/blocks.ts';
+import type { Page } from '../../lib/page.ts';
+import BookCall from '../BookCall.astro';
+import Eight from '../Eight.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'closing'>; page: Page }
+const { block, page: { locale } } = Astro.props;
+---
+<section id={block.id} class="on-red relative overflow-hidden bg-[linear-gradient(115deg,#8a1c27,#ba2835_70%)] py-21 text-paper lg:py-32">
+  <Eight class="absolute -top-27 -right-30 w-110 text-paper opacity-16 lg:-top-40 lg:right-[calc(50%-42.5rem)] lg:w-140" />
+  <div class="wrap relative">
+    <h2 class="h2"><Text value={block.heading} /></h2>
+    <p class="mt-4 mb-7.5 max-w-[30em] text-[1.1875rem] text-[#fbe3e5] lg:text-[1.3125rem]"><Text value={block.text} /></p>
+    <BookCall locale={locale} kind="white" />
+  </div>
+</section>

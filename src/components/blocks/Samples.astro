@@ -1,0 +1,33 @@
+---
+// One large sample on red, then the rest as cards. On the home page, CaseStudies takes its place once there is one.
+import { t } from '../../i18n/index.ts';
+import type { BlockOf } from '../../lib/blocks.ts';
+import { pathOf, type Page } from '../../lib/page.ts';
+import Button from '../Button.astro';
+import Eight from '../Eight.astro';
+import Sample from '../Sample.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+import TextLink from '../TextLink.astro';
+
+interface Props { block: BlockOf<'samples'>; page: Page }
+const { block, page: { locale, key } } = Astro.props;
+const [main, ...rest] = block.items;
+const sprint = 'services/ai-opportunity-sprint';
+---
+<SectionHead heading={block.heading} sub={block.sub}>{key !== sprint && <Button to={pathOf(sprint, locale)} label={t(locale, 'cta.sprint')} kind="outline" />}</SectionHead>
+<div class="on-red relative grid gap-6 overflow-hidden bg-[linear-gradient(115deg,#6e131d_0,#ba2835_58%,#cf3e4b_100%)] px-5 pt-7 lg:block lg:min-h-140 lg:p-0">
+  <Eight class="absolute -top-15 -right-22 w-140 text-paper opacity-13 lg:-top-37 lg:-right-30 lg:w-190" />
+  <Sample name={main!.sample} locale={locale} class="relative lg:absolute lg:top-12.5 lg:right-11 lg:left-[35%]" />
+  <div class="relative bg-wine px-5.5 pt-6 pb-4.5 text-paper lg:absolute lg:bottom-9 lg:left-9 lg:w-[35%] lg:px-8.5 lg:pt-8.5 lg:pb-6">
+    <h3 class="h3"><Text value={main!.title} /></h3>
+    <p class="mt-2.5 mb-2 text-[#f0d3d6]"><Text value={main!.text} /></p>
+    <TextLink to={`${key === sprint ? '' : pathOf(sprint, locale)}#how-we-score`} label={t(locale, 'cta.score')} />
+  </div>
+</div>
+<div class="mt-9 grid gap-9 lg:mt-13 lg:grid-cols-3 lg:gap-8">
+  {rest.map((item) => (
+    <div><Sample name={item.sample} locale={locale} /><h3 class="h3 mt-5 mb-2"><Text value={item.title} /></h3><p class="text-grey"><Text value={item.text} /></p></div>
+  ))}
+</div>
+<p class="small mt-7 text-grey"><Text value={block.note} /></p>

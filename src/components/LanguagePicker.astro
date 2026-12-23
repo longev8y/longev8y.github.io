@@ -1,0 +1,17 @@
+---
+// Links to this same page in each language, named in that language's own script.
+import { languageNames } from '../i18n/index.ts';
+import { pathOf } from '../lib/page.ts';
+import { LOCALES, type Locale } from '../lib/paths.ts';
+
+interface Props { pageKey: string; locale: Locale; class?: string; linkClass?: string }
+const { pageKey, locale, class: className, linkClass } = Astro.props;
+---
+<ul class:list={[className]}>
+  {LOCALES.map((l) => (
+    <li>
+      <a href={pathOf(pageKey, l)} lang={l} hreflang={l} aria-current={l === locale ? 'page' : undefined} data-event="language_switch" data-label={l}
+        class:list={['flex min-h-11 min-w-11 items-center no-underline aria-[current=page]:font-medium', linkClass]}>{languageNames[l]}</a>
+    </li>
+  ))}
+</ul>

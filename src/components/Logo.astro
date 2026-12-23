@@ -1,0 +1,7 @@
+---
+import logo from '../assets/logo.svg?raw';
+
+interface Props { class?: string }
+const inner = logo.replace('<svg ', '<svg aria-hidden="true" class="h-auto w-full" ');
+---
+<span class:list={['block text-red', Astro.props.class]}><Fragment set:html={inner} /></span>

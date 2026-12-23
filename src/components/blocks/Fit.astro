@@ -1,0 +1,18 @@
+---
+import type { BlockOf } from '../../lib/blocks.ts';
+import Icon from '../Icon.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'fit'> }
+const { block } = Astro.props;
+const halves = [{ ...block.need, icon: 'check' }, { ...block.other, icon: 'arrow-right' }];
+---
+<h2 class="h2 mb-9 lg:mb-13"><Text value={block.heading} /></h2>
+<div class="grid gap-10 lg:grid-cols-2 lg:gap-20">
+  {halves.map((half) => (
+    <div>
+      <h3 class="h3 mb-4.5"><Text value={half.title} /></h3>
+      <ul>{half.items.map((i) => <li class="flex gap-3.5 border-t border-rule-strong py-4.5"><Icon name={half.icon} class="mt-1 size-5 text-red" /><p class="text-grey"><b class="font-medium text-ink"><Text value={i.lead} /></b> <Text value={i.text} /></p></li>)}</ul>
+    </div>
+  ))}
+</div>

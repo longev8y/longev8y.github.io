@@ -1,0 +1,24 @@
+---
+import type { BlockOf } from '../../lib/blocks.ts';
+import { inLanguage } from '../../lib/markdown.ts';
+import type { Page } from '../../lib/page.ts';
+import Drawing from '../Drawing.astro';
+import Icon from '../Icon.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'services'>; page: Page; all: Page[] }
+const { block, page: { locale }, all } = Astro.props;
+const services = inLanguage(all, 'service', locale);
+---
+<SectionHead heading={block.heading} sub={block.sub} />
+<ul data-pagefind-ignore class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+  {services.map(({ path, data }) => (
+    <li class="group relative flex flex-col border border-rule bg-paper px-5.5 pt-6 pb-4.5 transition-colors duration-200 hover:border-ink lg:min-h-93 lg:px-6 lg:pt-7.5 lg:pb-5">
+      <Drawing name={data.drawing} class="mb-6.5 w-30" />
+      <h3 class="h3"><a href={path} class="no-underline after:absolute after:inset-0"><Text value={data.crumb} /></a></h3>
+      <p class="mt-2.5 mb-6 text-grey"><Text value={data.card} /></p>
+      <p class="mt-auto flex items-center justify-between gap-3 border-t border-rule pt-3.5 text-base font-medium"><span><Text value={data.timeline} /></span><Icon name="arrow-right" class="size-4.5 text-red transition-transform duration-200 group-hover:translate-x-1" /></p>
+    </li>
+  ))}
+</ul>

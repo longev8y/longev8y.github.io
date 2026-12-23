@@ -1,0 +1,7 @@
+---
+import { iconSvg } from '../lib/drawing.ts';
+
+interface Props { name: string; class?: string }
+const { name, class: className = 'size-6' } = Astro.props;
+---
+<span class:list={['block shrink-0 [&>svg]:size-full', className]}><Fragment set:html={iconSvg(name)} /></span>

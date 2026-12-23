@@ -1,0 +1,8 @@
+---
+import type { DrawingName } from '../lib/blocks.ts';
+import { drawings } from '../lib/drawing.ts';
+
+interface Props { name: DrawingName; class?: string }
+const { name, class: className } = Astro.props;
+---
+<span class:list={['block [&>svg]:h-auto [&>svg]:w-full', className]}><Fragment set:html={drawings[name]} /></span>

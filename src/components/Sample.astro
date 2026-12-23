@@ -1,0 +1,125 @@
+---
+// Drawings of the documents and screens a client receives. The data in them is invented, so each one is labelled as a
+// sample, described as a picture, and kept out of search snippets. The Markdown copies leave them out altogether.
+import { t } from '../i18n/index.ts';
+import type { SampleName } from '../lib/blocks.ts';
+import { LOOP_STEPS } from '../lib/markdown.ts';
+import type { Locale } from '../lib/paths.ts';
+import Icon from './Icon.astro';
+
+interface Props { name: SampleName; locale: Locale; class?: string }
+const { name, locale, class: className } = Astro.props;
+const s = (key: string) => t(locale, `sample.${key}`);
+
+const jobs = [[3, 3, 1, 'start'], [3, 2, 2, 'next'], [2, 3, 1, 'next'], [3, 1, 3, 'later'], [2, 3, 3, 'person']] as const;
+const wrong = new Set([17, 28, 36, 44]);
+const weeks = [[0, 12.5], [12.5, 25], [37.5, 50], [87.5, 12.5]] as const;
+const tag = 'inline-block border border-rule-strong bg-paper px-2 py-px text-[0.8125rem]/[1.5] font-medium whitespace-nowrap text-grey';
+// One question arrives in another of the site's languages, because customers do that.
+const questions = [
+  { text: s('prototype.q'), source: s('prototype.source') }, { text: s('product.q2'), source: s('product.s2') }, { text: s('product.q3'), source: s('product.s3'), person: true },
+  locale === 'gu' ? { text: 'क्या वारंटी ट्रांसफ़र हो सकती है?', source: s('product.s4'), lang: 'hi' } : { text: 'શું વોરંટી ટ્રાન્સફર થઈ શકે?', source: s('product.s4'), lang: 'gu' },
+  { text: s('product.q5'), source: s('product.s5') },
+] as { text: string; source: string; person?: boolean; lang?: string }[];
+const cases = [true, true, false, true, false];
+const stages = [[2, 'done'], [5, 'done'], [25, 'now'], [100, 'wait']] as const;
+const paper = 'bg-paper shadow-[0_30px_60px_-18px_rgb(40_4_10/0.6)]';
+const bar = 'flex items-center gap-3 border-b border-rule px-4.5 py-3.5 text-[0.9375rem] font-medium lg:px-6 lg:py-4.5 lg:text-base';
+const picture = ['prototype', 'results', 'plan'].includes(name);
+---
+<div role="img" aria-label={s(`${name}.alt`)} data-sample={name} data-nosnippet data-pagefind-ignore class:list={[picture && 'relative grid h-59 place-items-center overflow-hidden border px-5 pt-8 pb-4', picture && (name === 'results' ? 'border-rule bg-off' : 'border-rose bg-blush'), className]}>
+  {picture && <span class={`absolute top-2.5 left-2.5 ${tag}`} data-sample-label>{s('label')}</span>}
+
+  {name === 'map' && (
+    <div class="bg-paper shadow-[0_30px_60px_-18px_rgb(40_4_10/0.55),0_4px_12px_rgb(40_4_10/0.18)]">
+      <div class="flex items-center justify-between gap-3 border-b border-rule px-4.5 py-4 font-medium lg:py-5 lg:pr-6.5 lg:pl-16 lg:text-lg"><span>{s('map.title')}</span><span class={tag} data-sample-label>{s('label')}</span></div>
+      <div class="grid grid-cols-[41%_25%_minmax(0,1fr)] text-[0.9375rem]/[1.3] lg:grid-cols-[minmax(0,1.75fr)_auto_auto_auto_minmax(0,1.35fr)] lg:text-base/[1.3]">
+        <div class="col-span-full grid grid-cols-subgrid py-2.5 text-[0.8125rem]/[1.3] text-grey lg:text-sm/[1.3]">
+          <span class="pr-2 pl-4.5 lg:pl-16">{s('map.job')}</span><span class="px-2 lg:px-3">{s('map.value')}</span>
+          <span class="hidden max-w-20 px-3 lg:block">{s('map.data')}</span><span class="hidden max-w-26 px-3 lg:block">{s('map.mistake')}</span><span class="pr-4 pl-2 lg:pr-6 lg:pl-3">{s('map.verdict')}</span>
+        </div>
+        {jobs.map(([value, data, mistake, verdict], i) => (
+          <div class:list={['col-span-full grid grid-cols-subgrid items-center border-t border-rule py-3.5 lg:py-4.25', i === 0 && 'bg-blush']}>
+            <span class="pr-2 pl-4.5 lg:pl-16">{s(`map.${i + 1}`)}</span>
+            {[value, data, mistake].map((n, k) => <span class:list={['gap-0.75 px-2 lg:px-3', k ? 'hidden lg:flex' : 'flex']}>{[1, 2, 3].map((x) => <i class:list={['h-1.75 w-3.75', x <= n ? 'bg-red' : 'bg-rule']} />)}</span>)}
+            <span class:list={['pr-4 pl-2 font-medium lg:pr-6 lg:pl-3', i === 0 && 'text-red']}>{s(`map.${verdict}`)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {name === 'cases' && (
+    <div class={paper}>
+      <p class={bar}><span>{s('cases.title')}</span><span class={tag} data-sample-label>{s('label')}</span></p>
+      <p class="flex items-baseline justify-between gap-4 border-b border-rule px-4.5 py-3.5 lg:px-6 lg:py-4.5"><span class="text-[1.375rem]/[1.2] lg:text-[1.75rem]/[1.2]">{s('results.right')}</span><span class="text-sm font-medium text-red">{s('results.fix')}</span></p>
+      {cases.map((ok, i) => (
+        <div class:list={['grid grid-cols-[1.25rem_1fr] gap-x-3 gap-y-0.75 border-b border-rule px-4.5 py-3.25 text-[0.9375rem]/[1.35] last:border-b-0 lg:grid-cols-[1.25rem_1fr_auto] lg:px-6 lg:py-3.5 lg:text-base/[1.35]', !ok && 'bg-blush']}>
+          <Icon name={ok ? 'check' : 'x'} class:list={['row-span-2 mt-0.5 size-5', ok ? 'text-ink' : 'text-red']} />
+          <span>{s(`cases.q${i + 1}`)}</span><span class="col-start-2 text-sm text-grey">{s(`cases.a${i + 1}`)}</span>
+          <span class:list={['hidden text-sm font-medium lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block lg:self-center', !ok && 'text-red']}>{s(ok ? 'cases.ok' : 'cases.bad')}</span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {name === 'rollout' && (
+    <div class={paper}>
+      <p class={bar}><span>{s('rollout.title')}</span><span class={tag} data-sample-label>{s('screen')}</span></p>
+      {stages.map(([share, state], i) => (
+        <div class:list={['border-b border-rule px-4.5 py-4 last:border-b-0 lg:px-6 lg:py-5', state === 'now' && 'bg-blush']}>
+          <p class="flex items-center justify-between gap-3 text-[0.9375rem] lg:text-base"><span class={state === 'wait' ? 'text-grey' : ''}>{s(`rollout.s${i + 1}`)}</span><span class:list={['text-sm font-medium', state === 'now' ? 'text-red' : state === 'wait' && 'text-grey']}>{s(`rollout.${state}`)}</span></p>
+          <p class="mt-2.5 flex items-center gap-4"><span class="block h-2 grow bg-rule"><i class:list={['block h-full', state === 'now' ? 'bg-red' : state === 'done' ? 'bg-ink' : 'bg-rule']} style={`width:${share}%`} /></span><span class:list={['border px-2.5 py-0.5 text-[0.8125rem] font-medium', state === 'wait' ? 'border-rule text-grey' : 'border-rule-strong bg-paper']}>{s('rollout.undo')}</span></p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {name === 'note' && (
+    <div class={paper}>
+      <p class={bar}><span>{s('note.title')}</span><span class={tag} data-sample-label>{s('label')}</span></p>
+      {(['shipped', 'changed', 'dropped', 'next'] as const).map((part) => (
+        <div class:list={['grid gap-1 border-b border-rule px-4.5 py-4 last:border-b-0 lg:grid-cols-[8.5rem_1fr] lg:gap-5 lg:px-6 lg:py-5.5', part === 'dropped' && 'bg-blush']}>
+          <p class:list={['text-sm font-medium lg:pt-0.5', part === 'dropped' ? 'text-red' : 'text-grey']}>{s(`note.${part}`)}</p><p class="text-[0.9375rem]/[1.45] lg:text-base/[1.45]">{s(`note.${part}.text`)}</p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {name === 'product' && (
+    <div class={paper}>
+      <p class={bar}><span>{s('product.title')}</span><span class={tag} data-sample-label>{s('screen')}</span></p>
+      <div class="grid grid-cols-3 border-b border-rule text-sm/[1.35] text-grey">
+        {[['214', 'answered'], ['9', 'person'], ['2.1 s', 'speed']].map(([n, k]) => <p class="border-rule py-3.5 pr-2.5 pl-3.5 not-first:border-l first:pl-4.5 lg:px-5 lg:py-4.5 lg:first:pl-6"><span class="block text-[1.5625rem]/[1.2] text-ink lg:text-3xl/[1.2]">{n}</span>{s(`product.${k}`)}</p>)}
+      </div>
+      {questions.map((q) => (
+        <div class:list={['grid gap-x-4 gap-y-0.75 border-b border-rule px-4.5 py-3.25 text-[0.9375rem]/[1.35] last:border-b-0 lg:grid-cols-[1fr_auto] lg:px-6 lg:py-3.5 lg:text-base/[1.35]', q.person && 'bg-blush']}>
+          <span lang={q.lang}>{q.text}</span><span class="text-sm text-grey">{q.source}</span>
+          <span class:list={['text-sm font-medium lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center', q.person && 'text-red']}>{s(q.person ? 'product.team' : 'product.done')}</span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {name === 'prototype' && (
+    <div class="grid w-full max-w-73 gap-2.5 text-sm/[1.4]">
+      <p class="max-w-[84%] justify-self-end bg-ink px-3 py-2 text-paper">{s('prototype.q')}</p>
+      <div class="border border-rule-strong bg-paper px-3 py-2.5"><p>{s('prototype.a')}</p><p class="mt-2 flex items-center gap-1.5 text-[0.8125rem] font-medium text-red"><Icon name="book-open-check" class="size-3.75" />{s('prototype.source')}</p></div>
+    </div>
+  )}
+
+  {name === 'results' && (
+    <div class="w-full max-w-66">
+      <div class="grid grid-cols-10 gap-1.25">{Array.from({ length: 50 }, (_, i) => <i class:list={['aspect-square', wrong.has(i) ? 'bg-paper ring-[1.5px] ring-red ring-inset' : 'bg-red']} />)}</div>
+      <p class="mt-3 flex justify-between gap-2 text-sm"><span class="font-medium">{s('results.right')}</span><span>{s('results.fix')}</span></p>
+    </div>
+  )}
+
+  {name === 'plan' && (
+    <div class="w-full max-w-73 border-b border-rule-strong/60 text-[0.8125rem] text-grey">
+      {LOOP_STEPS.map((step, i) => (
+        <div class="grid h-8 grid-cols-[4rem_1fr] items-center gap-2 border-t border-rule-strong/60"><span>{t(locale, `loop.${step}.title`)}</span><span class="relative h-2.5"><i class:list={['absolute inset-y-0', step === 'build' ? 'bg-ink' : 'bg-red']} style={`left:${weeks[i]![0]}%;width:${weeks[i]![1]}%`} /></span></div>
+      ))}
+    </div>
+  )}
+</div>

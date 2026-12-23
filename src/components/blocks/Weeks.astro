@@ -1,0 +1,42 @@
+---
+// A ruled line of weeks on wide screens, a vertical list on phones. The red stretch is the part where stopping is still cheap.
+import type { BlockOf } from '../../lib/blocks.ts';
+import { taper } from '../../lib/drawing.ts';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'weeks'> }
+const { block: { heading, sub, weeks, stop } } = Astro.props;
+const total = Math.max(...weeks.map((w) => w.to));
+// A last step this narrow can't hold its own words, so it keeps a fixed width and ends where the line ends.
+const last = weeks.at(-1)!;
+const narrow = (last.to - last.from + 1) / total <= 1 / 8;
+const share = (n: number) => `${(n / total) * 100}%`;
+---
+<SectionHead heading={heading} sub={sub} />
+<div data-weeks-axis class="relative mb-8 hidden h-18.5 lg:block" aria-hidden="true">
+  <span class="absolute inset-x-0 top-10.75 h-px bg-ink"></span>
+  {Array.from({ length: total + 1 }, (_, i) => <span class:list={['absolute top-9.25 h-3.5 w-px bg-ink', i === total && '-translate-x-px']} style={`left:${share(i)}`} />)}
+  {Array.from({ length: total }, (_, i) => <span class="small absolute top-14 -translate-x-1/2 text-grey" style={`left:${share(i + 0.5)}`}>{i + 1}</span>)}
+  {stop && (
+    <>
+      <svg class="absolute top-9.5 h-2.5" style={`width:${share(stop.after)}`} viewBox="0 0 420 10" preserveAspectRatio="none"><path d={taper(0, 420, 5, 5, 'right')} fill="#ba2835" /></svg>
+      <span class="absolute top-8.75 size-4 -translate-x-1/2 rotate-45 bg-red" style={`left:${share(stop.after)}`}></span>
+      <span class="absolute top-0 -translate-x-1/2 text-base font-medium whitespace-nowrap text-red" style={`left:${share(stop.after)}`}>{stop.mark}</span>
+    </>
+  )}
+</div>
+<ol class="lg:grid" style={`grid-template-columns:${weeks.map((w) => `minmax(0,${w.to - w.from + 1}fr)`).join(' ')}`}>
+  {weeks.map((w) => (
+    <li class:list={['relative border-l pb-8 pl-7.5 before:absolute before:top-1.75 before:-left-1.5 before:size-2.75 before:rounded-full before:bg-ink last:border-transparent last:pb-0 lg:border-l-0 lg:pr-3 lg:pb-0 xl:pr-7 lg:pl-0 lg:before:hidden border-rule-strong', w === last && (narrow ? 'lg:w-35 lg:justify-self-end lg:pr-0 xl:pr-0' : 'lg:pr-0 xl:pr-0')]}>
+      <p class="text-base font-medium text-red"><Text value={w.label} /></p>
+      <h3 class="h3 mt-1 mb-2"><Text value={w.title} /></h3>
+      <p class="max-w-[24em] text-grey"><Text value={w.text} /></p>
+    </li>
+  ))}
+</ol>
+{stop && (
+  <div class="mt-9 border-l-4 border-red bg-blush px-5.5 pt-5.5 pb-6 lg:mt-13 lg:flex lg:items-baseline lg:gap-7 lg:px-7.5 lg:py-6">
+    <p class="font-medium lg:shrink-0"><Text value={stop.title} /></p><p class="mt-1 text-[#51474a] lg:mt-0"><Text value={stop.text} /></p>
+  </div>
+)}

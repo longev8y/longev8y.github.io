@@ -1,0 +1,21 @@
+---
+import type { BlockOf } from '../../lib/blocks.ts';
+import { inLanguage } from '../../lib/markdown.ts';
+import type { Page } from '../../lib/page.ts';
+import Icon from '../Icon.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'terms'>; page: Page; all: Page[] }
+const { block, page, all } = Astro.props;
+---
+<SectionHead heading={block.heading} sub={block.sub} />
+<ul data-terms data-pagefind-ignore class="border-b border-rule-strong">
+  {inLanguage(all, 'term', page.locale).map((term) => (
+    <li class="group relative grid gap-x-12 gap-y-2 border-t border-rule-strong py-6 lg:grid-cols-[22rem_1fr_auto] lg:items-center lg:py-7.5">
+      <h3 class="h3"><a href={term.path} class="no-underline decoration-1 underline-offset-[6px] group-hover:underline after:absolute after:inset-0"><Text value={term.data.crumb} /></a></h3>
+      <p class="max-w-[38em] text-grey"><Text value={term.data.summary} /></p>
+      <Icon name="arrow-right" class="hidden size-6 text-red transition-transform duration-200 group-hover:translate-x-1 lg:block" />
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,35 @@
+---
+// Takes the place of the samples on the home page once a case study exists: the newest one large, up to three more below.
+import { t } from '../../i18n/index.ts';
+import { headline, pathOf, type PageOf } from '../../lib/page.ts';
+import Button from '../Button.astro';
+import Eight from '../Eight.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+import TextLink from '../TextLink.astro';
+
+interface Props { studies: PageOf<'caseStudy'>[] }
+const [main, ...rest] = Astro.props.studies;
+const { locale, data } = main!;
+const rows = [['case.problem', data.problem], ['case.approach', data.approach], ['case.result', data.result]] as const;
+---
+<SectionHead heading={t(locale, 'case.heading')}><Button to={pathOf('case-studies', locale)} label={t(locale, 'case.all')} kind="outline" /></SectionHead>
+<div data-case-studies>
+  <div class="on-red relative grid gap-6 overflow-hidden bg-[linear-gradient(115deg,#6e131d_0,#ba2835_58%,#cf3e4b_100%)] px-5 pt-7 lg:grid-cols-[1fr_1.35fr] lg:items-end lg:gap-10 lg:p-9">
+    <Eight class="absolute -top-15 -right-22 w-140 text-paper opacity-13 lg:-top-37 lg:-right-30 lg:w-190" />
+    <div class="relative bg-wine px-5.5 pt-6 pb-4.5 text-paper lg:px-8.5 lg:pt-8.5 lg:pb-6">
+      <p class="small text-[#f0d3d6]">{data.client}</p>
+      <h3 class="h3 mt-1.5"><Text value={headline(main!)} /></h3>
+      <p class="mt-2.5 mb-2 text-[#f0d3d6]"><Text value={data.answer.lead} /></p>
+      <TextLink to={main!.path} label={t(locale, 'case.read')} />
+    </div>
+    <dl class="relative bg-paper text-ink shadow-[0_30px_60px_-18px_rgb(40_4_10/0.6)] max-lg:mb-7">
+      {rows.map(([label, value], i) => <div class:list={['grid gap-1 border-b border-rule px-5 py-5 last:border-b-0 lg:px-8 lg:py-7', i === 2 && 'bg-blush']}><dt class:list={['small font-medium', i === 2 ? 'text-red' : 'text-grey']}>{t(locale, label)}</dt><dd><Text value={value} /></dd></div>)}
+    </dl>
+  </div>
+  {rest.length > 0 && (
+    <ul class="mt-9 grid gap-9 lg:mt-13 lg:grid-cols-3 lg:gap-8">
+      {rest.slice(0, 3).map((s) => <li class="relative border-t border-rule-strong pt-5"><p class="small text-red">{s.data.client}</p><h3 class="h3 mt-1.5"><a href={s.path} class="no-underline decoration-1 underline-offset-4 hover:underline after:absolute after:inset-0"><Text value={headline(s)} /></a></h3><p class="mt-2 text-grey"><Text value={s.data.answer.lead} /></p></li>)}
+    </ul>
+  )}
+</div>

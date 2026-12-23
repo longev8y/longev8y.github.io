@@ -1,0 +1,15 @@
+---
+// The 8's shapes, once per page. Every <Eight> points here instead of repeating five kilobytes of paths.
+import { eightPaths } from '../lib/drawing.ts';
+
+const { left, right } = eightPaths();
+const paths = (group: string[]) => group.map((d) => `<path d="${d}"/>`).join('');
+---
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  {/* Must stay here: a gradient inside a hidden element is ignored, and the artwork would vanish. */}
+  <linearGradient id="eight-red" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="245" y2="380">
+    <stop offset="0" stop-color="#e2525e" /><stop offset=".45" stop-color="#ba2835" /><stop offset="1" stop-color="#5e101a" />
+  </linearGradient>
+  <symbol id="eight-left" viewBox="0 0 254.9 381.6" overflow="visible"><Fragment set:html={paths(left)} /></symbol>
+  <symbol id="eight-right" viewBox="0 0 254.9 381.6" overflow="visible"><Fragment set:html={paths(right)} /></symbol>
+</svg>

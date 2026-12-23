@@ -1,0 +1,21 @@
+# Search engines and AI tools are welcome everywhere except two pages with nothing to index.
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: *
+Allow: /
+Disallow: /thank-you/
+Disallow: /search/
+Disallow: /hi/thank-you/
+Disallow: /hi/search/
+Disallow: /gu/thank-you/
+Disallow: /gu/search/
+
+Sitemap: https://longev8y.com/sitemap-index.xml

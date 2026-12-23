@@ -1,0 +1,49 @@
+---
+import { site } from '../config/site.ts';
+import { t } from '../i18n/index.ts';
+import { inLanguage } from '../lib/markdown.ts';
+import { hasCaseStudies, pathOf, type Page } from '../lib/page.ts';
+import Eight from './Eight.astro';
+import LanguagePicker from './LanguagePicker.astro';
+import NewsletterSignup from './NewsletterSignup.astro';
+import Text from './Text.astro';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+const { locale } = page;
+const to = (key: string) => pathOf(key, locale);
+const source = page.key === 'home' ? 'home' : page.kind === 'service' ? 'service' : 'page';
+const columns = [
+  { title: t(locale, 'nav.services'), links: inLanguage(all, 'service', locale).map((p) => [p.path, p.data.crumb]) },
+  { title: t(locale, 'footer.learn'), links: [[to('blog'), t(locale, 'nav.guides')], [to('glossary'), t(locale, 'nav.glossary')], [to('search'), t(locale, 'nav.search')]] },
+  { title: t(locale, 'footer.company'), links: [[to('about'), t(locale, 'nav.about')], [to('process'), t(locale, 'nav.process')], ...(hasCaseStudies(all) ? [[to('case-studies'), t(locale, 'nav.caseStudies')]] : []), [to('contact'), t(locale, 'nav.contact')], [`mailto:${site.email}`, site.email]] },
+];
+const link = 'flex min-h-11 min-w-11 items-center text-[#f3d9db] no-underline decoration-1 underline-offset-4 hover:underline';
+---
+<footer class="on-red relative overflow-hidden bg-wine text-paper">
+  <Eight class="absolute -top-8 -right-62 w-117 text-paper opacity-5" />
+  <div class="wrap relative pt-18">
+    {page.kind !== 'article' && <NewsletterSignup locale={locale} source={source} />}
+    <nav aria-label={t(locale, 'nav.footer')} class="grid grid-cols-2 gap-x-5 gap-y-7 pt-14 pb-10 sm:grid-cols-4">
+      {columns.map((c) => (
+        <div>
+          <h2 class="mb-1.5 text-[1.0625rem] font-medium">{c.title}</h2>
+          <ul>{c.links.map(([href, label]) => <li><a href={href} class={link}><Text value={label!} /></a></li>)}</ul>
+        </div>
+      ))}
+      <div>
+        <h2 class="mb-1.5 text-[1.0625rem] font-medium">{t(locale, 'lang.choose')}</h2>
+        <LanguagePicker pageKey={page.key} locale={locale} linkClass={link} />
+      </div>
+    </nav>
+    <div class="small flex flex-col gap-x-6 gap-y-1 border-t border-paper/20 pt-4 pb-9 text-[#e4b9bd] sm:flex-row sm:items-center sm:justify-between">
+      <p>© {site.founded} LONGEV8Y · {t(locale, 'footer.place')}</p>
+      <ul class="-mx-2 flex flex-wrap gap-x-1">
+        {site.social.map((s) => <li><a href={s.url} class={`${link} justify-center px-2`}>{s.label}</a></li>)}
+        <li><a href={to('privacy')} class={`${link} justify-center px-2`}>{t(locale, 'privacy.short')}</a></li>
+        <li><a href={to('terms')} class={`${link} justify-center px-2`}>{t(locale, 'terms')}</a></li>
+        <li><a href={to('links')} class={`${link} justify-center px-2`}>{all.find((p) => p.key === 'links' && p.locale === locale)?.data.crumb}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

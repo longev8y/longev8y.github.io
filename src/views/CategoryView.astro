@@ -1,0 +1,22 @@
+---
+// The guides page and its two topics: the same list, filtered.
+import GuideList from '../components/GuideList.astro';
+import TextLink from '../components/TextLink.astro';
+import { t } from '../i18n/index.ts';
+import { guidesOn } from '../lib/markdown.ts';
+import { pathOf, type Page } from '../lib/page.ts';
+import { CATEGORIES } from '../lib/schema.ts';
+import BlocksView from './BlocksView.astro';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+const { key, locale } = page;
+const topics = CATEGORIES.map((c) => ({ key: `blog/category/${c}`, label: t(locale, `category.${c}`) }));
+const links = [...(key === 'blog' ? [] : [{ key: 'blog', label: t(locale, 'cta.guides') }]), ...topics].filter((l) => l.key !== key);
+---
+<BlocksView page={page} all={all}>
+  <div class="wrap pb-20 lg:pb-32">
+    <nav aria-label={t(locale, 'guides.topics')} class="mb-9 flex flex-wrap gap-x-9 gap-y-1 border-y border-rule-strong py-2.5 lg:mb-14">{links.map((l) => <TextLink to={pathOf(l.key, locale)} label={l.label} />)}</nav>
+    <GuideList guides={guidesOn(page, all)} large />
+  </div>
+</BlocksView>

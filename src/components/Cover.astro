@@ -1,0 +1,11 @@
+---
+// `wide` swaps in the broad drawing on large screens, for the top of a guide.
+import { cover, type CoverKind } from '../lib/drawing.ts';
+
+interface Props { kind: CoverKind; wide?: boolean; class?: string }
+const { kind, wide = false, class: className } = Astro.props;
+---
+<span class:list={['block [&_svg]:h-auto [&_svg]:w-full', className]}>
+  <span class:list={['block', wide && 'lg:hidden']}><Fragment set:html={cover(kind)} /></span>
+  {wide && <span class="hidden lg:block"><Fragment set:html={cover(kind, true)} /></span>}
+</span>

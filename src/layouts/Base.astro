@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import EightSprite from '../components/EightSprite.astro';
+import Footer from '../components/Footer.astro';
+import Gtm from '../components/Gtm.astro';
+import Header from '../components/Header.astro';
+import Seo from '../components/Seo.astro';
+import { site } from '../config/site.ts';
+import { t } from '../i18n/index.ts';
+import { fontFaces } from '../lib/fonts.ts';
+import type { Page } from '../lib/page.ts';
+import type { Locale } from '../lib/paths.ts';
+
+interface Props {
+  page: Page;
+  all: Page[];
+  /** Extra languages whose letters this page also shows. */
+  also?: Locale[];
+}
+const { page, all, also = [] } = Astro.props;
+const faces = fontFaces(page.locale, also);
+// Site search covers the pages search engines may list. The "page not found" page replaces the usual head and is left out.
+const indexed = !page.noindex && !Astro.slots.has('seo');
+---
+<!doctype html>
+<html lang={page.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Gtm />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <slot name="seo"><Seo page={page} /></slot>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={faces.preload} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={faces.css} />
+  </head>
+  <body>
+    {site.gtmId && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(site.gtmId)}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>}
+    <a href="#main" class="absolute top-2 left-2 z-20 -translate-y-20 bg-ink px-4 py-2.5 text-paper focus:translate-y-0">{t(page.locale, 'skip')}</a>
+    <EightSprite />
+    <Header page={page} all={all} />
+    <main id="main" data-pagefind-body={indexed ? '' : undefined}><slot /></main>
+    <Footer page={page} all={all} />
+    <ConsentBanner locale={page.locale} />
+    <script>
+      import { startBooking, startForms, startNewsletter } from '../scripts/embeds.ts';
+      import { trackClicks } from '../scripts/events.ts';
+      trackClicks(document);
+      startBooking();
+      startNewsletter();
+      startForms();
+    </script>
+  </body>
+</html>

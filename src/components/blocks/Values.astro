@@ -1,0 +1,27 @@
+---
+// Full-width band: red, rose, white. The heading keeps to the page width; the band does not.
+import { t } from '../../i18n/index.ts';
+import type { BlockOf } from '../../lib/blocks.ts';
+import type { Page } from '../../lib/page.ts';
+import Drawing from '../Drawing.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'values'>; page: Page }
+const { block, page: { locale } } = Astro.props;
+const panels = [
+  { key: 'longevity', drawing: 'last', look: 'bg-[linear-gradient(120deg,#8a1c27,#ba2835)] text-paper lg:pl-[max(1.5rem,calc(50vw-35rem))]', text: 'text-[#fbe3e5]' },
+  { key: 'sustainability', drawing: 'less', look: 'bg-rose', text: 'text-[#51474a]' },
+  { key: 'value', drawing: 'one', look: 'border-y border-rule bg-paper', text: 'text-[#51474a]' },
+] as const;
+---
+<div class="wrap"><SectionHead heading={block.heading} sub={block.sub} /></div>
+<div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,23.3rem)_minmax(0,1fr)]">
+  {panels.map((p) => (
+    <div class:list={['px-6 pt-11 pb-12 lg:px-10 lg:pt-18 lg:pb-20', p.look]}>
+      <Drawing name={p.drawing} class="mb-8.5 w-55 lg:mb-15" />
+      <h3 class="h3">{t(locale, `values.${p.key}.title`)}</h3>
+      <p class:list={['mt-3 max-w-[21em]', p.text]}><Text value={t(locale, `values.${p.key}.text`)} /></p>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,36 @@
+---
+import Answer from '../components/Answer.astro';
+import Blocks from '../components/Blocks.astro';
+import BookCall from '../components/BookCall.astro';
+import Eight from '../components/Eight.astro';
+import Facts from '../components/Facts.astro';
+import Headline from '../components/Headline.astro';
+import TextLink from '../components/TextLink.astro';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { pathOf, type PageOf } from '../lib/page.ts';
+import type { Page } from '../lib/page.ts';
+
+interface Props { page: PageOf<'page'>; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+---
+<Base page={page} all={all}>
+  {/* Runs up behind the menu, so the wash of colour starts at the top of the window. */}
+  <div class="relative -mt-18 overflow-hidden bg-[radial-gradient(70%_60%_at_92%_30%,#fbe9ea_0,#fff_72%)] pt-18 lg:-mt-21 lg:pt-21">
+    <div class="wrap relative">
+      <div data-hero-art class="absolute top-3 right-0 w-53.5 lg:hidden"><Eight side animate gradient /></div>
+      <div data-hero-art class="absolute -top-1.5 -right-8 hidden w-74 lg:block xl:-right-13 xl:w-99"><Eight animate gradient /></div>
+      <div class="relative pt-43 pb-11 lg:max-w-160 lg:pt-26 lg:pb-23 xl:max-w-187">
+        <Headline h1={data.h1} class="lg:text-[3.75rem] xl:text-[4.375rem] lg:lang-gu:text-[3.25rem] lg:lang-hi:text-[3.25rem] xl:lang-gu:text-[3.75rem] xl:lang-hi:text-[3.75rem]" />
+        <Answer answer={data.answer} class="mt-5.5 max-w-[31em] lg:mt-7.5" />
+        <div class="mt-7.5 flex flex-col items-start gap-2.5 lg:mt-9.5 lg:flex-row lg:items-center lg:gap-7.5">
+          <BookCall locale={locale} class="min-w-57.5 lg:min-w-62.5" />
+          <TextLink to={pathOf('process', locale)} label={t(locale, 'cta.loop')} />
+        </div>
+      </div>
+      {data.facts && <div class="border-t border-rule-strong bg-paper [&>dl]:w-full"><Facts facts={data.facts} /></div>}
+    </div>
+  </div>
+  <Blocks page={page} all={all} first="off" />
+</Base>

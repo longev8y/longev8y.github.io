@@ -1,0 +1,13 @@
+---
+import Text from './Text.astro';
+
+interface Props { facts: { value: string; label: string }[] }
+---
+<dl class="wrap grid grid-cols-2 bg-paper lg:grid-cols-4">
+  {Astro.props.facts.map((f) => (
+    <div class="flex flex-col-reverse justify-end border-rule py-5.5 pr-3 even:border-l even:pr-0 even:pl-4 nth-[n+3]:border-t lg:border-l lg:py-7 lg:pr-5 lg:pb-8.5 lg:pl-7 lg:even:pr-5 lg:first:border-l-0 lg:first:pl-0 lg:even:pl-7 lg:nth-[n+3]:border-t-0">
+      <dt class="small mt-1.5 text-grey text-balance lg:text-base/[1.4]"><Text value={f.label} /></dt>
+      <dd class="num"><Text value={f.value} /></dd>
+    </div>
+  ))}
+</dl>

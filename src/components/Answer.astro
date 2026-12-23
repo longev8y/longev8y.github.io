@@ -1,0 +1,8 @@
+---
+// The direct answer that opens every page, written so an AI tool can quote it as it stands.
+import Text from './Text.astro';
+
+interface Props { answer: { lead: string; rest?: string }; class?: string }
+const { answer, class: className } = Astro.props;
+---
+<p class:list={['lede', className]}><b><Text value={answer.lead} /></b>{answer.rest && <> <Text value={answer.rest} /></>}</p>

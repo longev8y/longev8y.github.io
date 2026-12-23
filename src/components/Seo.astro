@@ -1,0 +1,20 @@
+---
+import { graphFor } from '../lib/jsonld.ts';
+import type { Page } from '../lib/page.ts';
+import { headTags } from '../lib/seo.ts';
+import JsonLd from './JsonLd.astro';
+
+interface Props { page: Page }
+const { page } = Astro.props;
+const tags = headTags(page);
+---
+<title>{tags.title}</title>
+<meta name="description" content={tags.description} />
+{tags.robots && <meta name="robots" content={tags.robots} />}
+<link rel="canonical" href={tags.canonical} />
+{tags.hreflang.map(([lang, href]) => <link rel="alternate" hreflang={lang} href={href} />)}
+{tags.markdown && <link rel="alternate" type="text/markdown" href={tags.markdown} />}
+{Object.entries(tags.og).map(([property, content]) => <meta property={property} content={content} />)}
+{tags.ogAlternates.map((content) => <meta property="og:locale:alternate" content={content} />)}
+{Object.entries(tags.twitter).map(([name, content]) => <meta name={name} content={content} />)}
+<JsonLd graph={graphFor(page)} />

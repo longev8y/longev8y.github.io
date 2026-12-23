@@ -1,0 +1,8 @@
+---
+import type { Thing } from 'schema-dts';
+import { serializeJsonLd } from '../lib/jsonld.ts';
+
+interface Props { graph: Thing[] }
+const json = serializeJsonLd({ '@context': 'https://schema.org', '@graph': Astro.props.graph });
+---
+<script type="application/ld+json" is:inline set:html={json} />

@@ -1,0 +1,430 @@
+# Setup for Pages CMS (pagescms.org), an editor for the content files of this site. See "Editing in the browser" in README.md.
+# Every entry exists three times: in the folders en, hi and gu. tests/unit/pages-cms.test.ts checks this file against the site.
+
+settings:
+  content:
+    # Without this, saving would delete every field that is not described below.
+    merge: true
+
+media:
+  input: src/assets/people
+  output: /src/assets/people
+  categories: [image]
+  rename: safe
+
+components:
+  title: { type: string, required: true, label: Title for search engines, description: "English: 50 to 60 characters. Hindi and Gujarati: up to 60." }
+  description: { type: text, required: true, label: Description for search engines, description: "English: 140 to 160 characters. Hindi and Gujarati: up to 160." }
+  crumb: { type: string, required: true, label: Short name, description: "For menus, cards and \"You are here\"." }
+  question: { type: string, required: true, label: The question this page answers }
+  h1:
+    type: object
+    label: Headline
+    required: true
+    fields:
+      - { name: ink, type: string, required: true, label: Black part }
+      - { name: red, type: string, label: Red part, description: Starts on its own line. }
+  answer:
+    type: object
+    label: Direct answer
+    description: Two or three sentences that answer the question. AI tools quote this part.
+    required: true
+    fields:
+      - { name: lead, type: text, required: true, label: First sentence, description: Shown in bold. }
+      - { name: rest, type: text, label: The rest }
+  author:
+    type: select
+    label: Author
+    required: true
+    options: { values: [ishan-sheth, bhumika-sheth] }
+  published: { type: date, required: true, label: Published }
+  updated: { type: date, required: true, label: Updated, description: Change this whenever the page changes. The sitemap uses it. }
+  reviewed: { type: boolean, label: Checked by a fluent reader }
+  draft: { type: boolean, label: Placeholder, description: "\"npm run check\" refuses a site that contains one." }
+  order: { type: number, label: Place in lists, description: Lowest first. Leave empty for the end of the list. }
+  faqs:
+    type: object
+    label: Questions
+    description: Each answer needs two sentences or more. Services need 6 to 8 questions.
+    list: { collapsible: { collapsed: true, summary: "{index}. {question}" } }
+    fields:
+      - { name: question, type: string, required: true }
+      - { name: answer, type: text, required: true }
+  facts:
+    type: object
+    label: Key facts
+    list: true
+    fields:
+      - { name: value, type: string, required: true }
+      - { name: label, type: string, required: true }
+  related: { type: string, label: Read next, list: true, required: true, description: "Addresses without the language, such as blog/ai-mvp-cost-factors or glossary/evals." }
+  service:
+    type: select
+    label: Service it leads to
+    required: true
+    options: { values: [ai-opportunity-sprint, ai-mvp-build, ai-product-scale-up, embedded-ai-team] }
+  drawing:
+    type: select
+    label: Drawing
+    required: true
+    options: { values: [find, first, insert, team, prove, build, last, less, one, live, test, limit, cost, hand] }
+  sample:
+    type: select
+    label: Sample picture
+    required: true
+    options: { values: [map, prototype, results, plan, product, cases, rollout, note] }
+  body: { type: rich-text, label: Text }
+
+  # Shared by the sections below
+  id: { type: string, label: Anchor, description: "For links to this section, such as how-we-score. Small letters, numbers and hyphens.", pattern: "^[a-z0-9-]+$" }
+  heading: { type: string, required: true, label: Heading }
+  sub: { type: text, required: true, label: Line under the heading }
+  text: { type: text, required: true, label: Text }
+  half:
+    type: object
+    required: true
+    fields:
+      - { name: title, type: string, required: true }
+      - name: items
+        type: object
+        list: { min: 1 }
+        required: true
+        fields:
+          - { name: lead, type: string, required: true, label: Bold start }
+          - { name: text, component: text }
+
+  blocks:
+    type: block
+    label: Sections
+    blockKey: type
+    list: { collapsible: { collapsed: true, summary: "{index}. {type}: {heading}" } }
+    blocks:
+      - name: jobs
+        label: Jobs AI can take
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+          - name: items
+            type: object
+            list: { min: 1 }
+            required: true
+            fields:
+              - { name: icon, type: string, required: true, description: A name from lucide.dev. }
+              - { name: text, component: text }
+      - name: samples
+        label: Sample documents
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+          - { name: note, type: text, required: true, label: Line that says the data is made up }
+          - name: items
+            type: object
+            list: { min: 1 }
+            required: true
+            fields:
+              - { name: sample, component: sample }
+              - { name: title, type: string, required: true }
+              - { name: text, component: text }
+      - name: keep
+        label: List with drawings
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+          - name: items
+            type: object
+            list: { min: 1 }
+            required: true
+            fields:
+              - { name: drawing, component: drawing }
+              - { name: title, type: string, required: true }
+              - { name: text, component: text }
+      - name: weeks
+        label: Week by week
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+          - name: weeks
+            type: object
+            label: Steps
+            list: { min: 1 }
+            required: true
+            fields:
+              - { name: label, type: string, required: true, description: "Such as Weeks 2–3." }
+              - { name: from, type: number, required: true, options: { min: 1 } }
+              - { name: to, type: number, required: true, options: { min: 1 } }
+              - { name: title, type: string, required: true }
+              - { name: text, component: text }
+          - name: stop
+            type: object
+            label: Point where the client can stop
+            fields:
+              - { name: after, type: number, required: true, label: After week, options: { min: 1 } }
+              - { name: mark, type: string, required: true, label: Short label on the line }
+              - { name: title, type: string, required: true }
+              - { name: text, component: text }
+      - name: table
+        label: Table
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: columns, type: string, list: { min: 2 }, required: true, description: The first may be empty. }
+          - name: rows
+            type: object
+            list: { min: 1 }
+            required: true
+            fields:
+              - { name: name, type: string, required: true }
+              - { name: cells, type: text, list: { min: 1 }, required: true }
+              - { name: highlight, type: boolean }
+      - name: fit
+        label: Is it right for you?
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: need, component: half, label: What we need }
+          - { name: other, component: half, label: When to choose something else }
+      - name: start
+        label: Ways to start
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+          - name: panels
+            type: object
+            list: { min: 1 }
+            required: true
+            fields:
+              - { name: title, type: string, required: true }
+              - { name: lead, type: string, required: true }
+              - { name: text, component: text }
+              - { name: label, type: string, required: true, label: Button }
+              - { name: to, type: string, required: true, description: "Address without the language, or booking." }
+      - name: define
+        label: Question and answer in large type
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: lead, type: text, required: true, label: First sentence }
+          - { name: text, component: text }
+          - { name: eight, type: boolean, label: Show the large 8 }
+      - name: founders
+        label: Founders
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: text, component: text }
+      - name: closing
+        label: Red closing band
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: text, component: text }
+      - name: services
+        label: The four services
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+      - name: values
+        label: The three values
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+      - name: loop
+        label: The Longev8y Loop
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+          - name: detail
+            type: object
+            label: The four steps in full
+            description: Leave empty for the short version.
+            list: { max: 4 }
+            fields:
+              - { name: we, type: text, required: true, label: What we do }
+              - { name: you, type: text, required: true, label: What you do }
+              - { name: get, type: text, required: true, label: What you get }
+              - { name: gate, type: text, required: true, label: Moves on when }
+      - name: guides
+        label: Newest guides
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+      - name: terms
+        label: All glossary terms
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+      - name: contact
+        label: Contact form
+        fields:
+          - { name: id, component: id }
+          - { name: heading, component: heading }
+          - { name: sub, component: sub }
+
+content:
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    filename: "{primary}.md"
+    view: { fields: [crumb, updated, reviewed], primary: crumb, layout: tree, foldersFirst: true }
+    fields:
+      - { name: title, component: title }
+      - { name: description, component: description }
+      - { name: crumb, component: crumb }
+      - { name: question, component: question }
+      - { name: h1, component: h1 }
+      - { name: answer, component: answer }
+      - { name: author, component: author }
+      - { name: published, component: published }
+      - { name: updated, component: updated }
+      - { name: reviewed, component: reviewed }
+      - { name: draft, component: draft }
+      - { name: order, component: order }
+      - { name: view, type: select, label: Kind of page, options: { values: [blocks, home, links, search, category, author, cases] } }
+      - { name: facts, component: facts }
+      - { name: noindex, type: boolean, label: Hide from search engines }
+      - { name: blocks, component: blocks }
+      - { name: faqs, component: faqs }
+      - { name: body, component: body }
+
+  - name: services
+    label: Services
+    type: collection
+    path: src/content/services
+    filename: "{primary}.md"
+    view: { fields: [crumb, timeline, updated, reviewed], primary: crumb, layout: tree }
+    fields:
+      - { name: title, component: title }
+      - { name: description, component: description }
+      - { name: crumb, component: crumb }
+      - { name: question, component: question }
+      - { name: h1, component: h1 }
+      - { name: answer, component: answer }
+      - { name: author, component: author }
+      - { name: published, component: published }
+      - { name: updated, component: updated }
+      - { name: reviewed, component: reviewed }
+      - { name: draft, component: draft }
+      - { name: order, component: order }
+      - { name: timeline, type: string, required: true, label: How long it takes }
+      - { name: card, type: text, required: true, label: Line for the service card }
+      - { name: drawing, component: drawing }
+      - { name: sample, component: sample }
+      - name: jump
+        type: object
+        label: Second link at the top
+        required: true
+        fields:
+          - { name: label, type: string, required: true }
+          - { name: to, type: string, required: true, description: "The anchor of a section on this page, such as #weeks." }
+      - { name: facts, component: facts, required: true, description: Exactly four. }
+      - { name: related, component: related }
+      - { name: blocks, component: blocks }
+      - { name: faqs, component: faqs, required: true }
+
+  - name: articles
+    label: Guides
+    type: collection
+    path: src/content/articles
+    filename: "{primary}.md"
+    view: { fields: [crumb, author, updated, reviewed], primary: crumb, layout: tree }
+    fields:
+      - { name: title, component: title }
+      - { name: description, component: description }
+      - { name: crumb, component: crumb }
+      - { name: question, component: question }
+      - { name: h1, component: h1 }
+      - { name: answer, component: answer }
+      - { name: author, component: author }
+      - { name: published, component: published }
+      - { name: updated, component: updated }
+      - { name: reviewed, component: reviewed }
+      - { name: draft, component: draft }
+      - { name: order, component: order }
+      - { name: summary, type: text, required: true, label: One sentence for cards and AI tools }
+      - { name: tldr, type: text, label: TL;DR, required: true, list: { min: 3, max: 5 } }
+      - { name: category, type: select, label: Topic, required: true, options: { values: [ai-product-strategy, ai-engineering] } }
+      - { name: service, component: service }
+      - { name: cover, type: select, label: Cover drawing, required: true, options: { values: [cost, time, team] } }
+      - { name: blocks, component: blocks }
+      - { name: faqs, component: faqs }
+      - { name: body, component: body }
+
+  - name: glossary
+    label: Glossary
+    type: collection
+    path: src/content/glossary
+    filename: "{primary}.md"
+    view: { fields: [crumb, updated, reviewed], primary: crumb, layout: tree }
+    fields:
+      - { name: title, component: title }
+      - { name: description, component: description }
+      - { name: crumb, component: crumb }
+      - { name: question, component: question }
+      - { name: h1, component: h1 }
+      - { name: answer, component: answer }
+      - { name: author, component: author }
+      - { name: published, component: published }
+      - { name: updated, component: updated }
+      - { name: reviewed, component: reviewed }
+      - { name: draft, component: draft }
+      - { name: order, component: order }
+      - { name: summary, type: text, required: true, label: The definition in one sentence }
+      - { name: related, component: related }
+      - { name: service, component: service }
+      - name: source
+        type: object
+        label: Where to read more
+        fields:
+          - { name: label, type: string, required: true }
+          - { name: url, type: string, required: true }
+      - name: blocks
+        type: block
+        label: Sections
+        blockKey: type
+        list: { collapsible: { collapsed: true, summary: "{index}. {heading}" } }
+        blocks:
+          - name: define
+            label: Question and answer
+            fields:
+              - { name: heading, component: heading }
+              - { name: lead, type: text, required: true, label: First sentence }
+              - { name: text, component: text }
+      - { name: faqs, component: faqs }
+
+  - name: caseStudies
+    label: Case studies
+    type: collection
+    path: src/content/caseStudies
+    filename: "{primary}.md"
+    view: { fields: [client, updated, reviewed], primary: client, layout: tree }
+    fields:
+      - { name: title, component: title }
+      - { name: description, component: description }
+      - { name: crumb, component: crumb }
+      - { name: question, component: question }
+      - { name: h1, component: h1 }
+      - { name: answer, component: answer }
+      - { name: author, component: author }
+      - { name: published, component: published }
+      - { name: updated, component: updated }
+      - { name: reviewed, component: reviewed }
+      - { name: draft, component: draft }
+      - { name: order, component: order }
+      - { name: client, type: string, required: true, description: Only with their permission. }
+      - { name: problem, type: text, required: true }
+      - { name: approach, type: text, required: true, label: What we built }
+      - { name: stack, type: string, label: Built with, required: true, list: { min: 1 } }
+      - { name: result, type: text, required: true, label: What changed }
+      - { name: blocks, component: blocks }
+      - { name: faqs, component: faqs }

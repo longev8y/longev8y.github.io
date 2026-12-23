@@ -1,0 +1,22 @@
+---
+// The questions a page answers. Stays beside the text on wide screens; folds away on phones.
+import { t } from '../i18n/index.ts';
+import type { Locale } from '../lib/paths.ts';
+import Icon from './Icon.astro';
+import Text from './Text.astro';
+
+interface Props { headings: { depth: number; slug: string; text: string }[]; locale: Locale; title?: string }
+const { headings, locale, title = t(locale, 'article.contents') } = Astro.props;
+const items = headings.filter((h) => h.depth === 2);
+const link = 'flex min-h-11 items-center border-t border-rule py-2.5 text-base/[1.35] text-grey no-underline transition-colors duration-200 hover:text-red';
+---
+<div>
+  <details class="group mb-10 border-y border-rule-strong lg:hidden">
+    <summary class="flex min-h-14 items-center justify-between font-medium">{title}<Icon name="chevron-down" class="size-5 text-red group-open:rotate-180" /></summary>
+    <nav data-contents aria-label={title} class="pb-3">{items.map((h) => <a href={`#${h.slug}`} class={link}><Text value={h.text} /></a>)}</nav>
+  </details>
+  <nav data-contents aria-label={title} class="sticky top-8 hidden bg-off p-6 pt-5 lg:block">
+    <p class="pb-3 font-medium">{title}</p>
+    {items.map((h) => <a href={`#${h.slug}`} class={link}><Text value={h.text} /></a>)}
+  </nav>
+</div>

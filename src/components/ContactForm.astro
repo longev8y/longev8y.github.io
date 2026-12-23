@@ -1,0 +1,41 @@
+---
+// A plain form that posts to Formspree. Until Formspree is set, an email button does the same job.
+import { site } from '../config/site.ts';
+import { t } from '../i18n/index.ts';
+import { bookingHref } from '../lib/links.ts';
+import { pathOf } from '../lib/page.ts';
+import type { Locale } from '../lib/paths.ts';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import TextLink from './TextLink.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const field = 'mt-2 block w-full border border-field bg-paper px-3.5 py-3 text-base text-ink';
+const label = 'block text-base font-medium';
+---
+<div class="border border-rule bg-paper px-5 py-6 lg:p-10">
+  {site.formspreeId ? (
+    <form action={`https://formspree.io/f/${site.formspreeId}`} method="POST" accept-charset="UTF-8" data-contact-form data-thanks={pathOf('thank-you', locale)} class="grid gap-5">
+      <label class={label}>{t(locale, 'form.name')}<input class={field} type="text" name="name" autocomplete="name" required /></label>
+      <label class={label}>{t(locale, 'form.email')}<input class={field} type="email" name="email" autocomplete="email" required /></label>
+      <label class={label}>{t(locale, 'form.message')}<textarea class={field} name="message" rows="5" required></textarea></label>
+      <input type="hidden" name="language" value={locale} />
+      <div class="hidden" aria-hidden="true"><label>Leave empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+      <div class="flex flex-col items-start gap-2.5 lg:flex-row lg:items-center lg:gap-7.5">
+        <button type="submit" class="group inline-flex min-h-13.5 min-w-57.5 items-center justify-between gap-9 bg-red px-5 text-base font-medium text-paper transition-colors duration-200 hover:bg-deep">
+          {t(locale, 'form.send')}<Icon name="arrow-right" class="size-4.5 transition-transform duration-200 group-hover:translate-x-1" />
+        </button>
+        {site.calendlyUrl && <TextLink to={bookingHref(locale)} label={t(locale, 'form.pick')} arrow={false} data-calendly="" data-event="cta_click" data-label="Pick a time" />}
+      </div>
+      <p class="small text-grey">{t(locale, 'form.privacy')} <a class="underline underline-offset-4" href={pathOf('privacy', locale)}>{t(locale, 'privacy')}</a></p>
+    </form>
+  ) : (
+    <div class="grid justify-items-start gap-5">
+      <p class="h3">{t(locale, 'form.message')}</p>
+      <Button to={`mailto:${site.email}?subject=${encodeURIComponent(t(locale, 'form.subject'))}`} label={t(locale, 'form.emailUs')} class="min-w-57.5" />
+      {site.calendlyUrl && <TextLink to={bookingHref(locale)} label={t(locale, 'form.pick')} arrow={false} data-calendly="" data-event="cta_click" data-label="Pick a time" />}
+      <p class="small text-grey">{t(locale, 'form.privacy')} <a class="underline underline-offset-4" href={pathOf('privacy', locale)}>{t(locale, 'privacy')}</a></p>
+    </div>
+  )}
+</div>

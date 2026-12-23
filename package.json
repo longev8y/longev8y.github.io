@@ -1,0 +1,46 @@
+{
+  "name": "longev8y",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build && pagefind --site dist && node scripts/unset.ts",
+    "build:variants": "node tests/e2e/variants.ts build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "node scripts/check-dist.ts",
+    "lighthouse": "node scripts/lighthouse.ts",
+    "unreviewed": "node scripts/unreviewed.ts",
+    "inventory": "node scripts/inventory.ts"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
+    "@fontsource-variable/noto-sans-gujarati": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "astro-og-canvas": "^0.13.3",
+    "canvaskit-wasm": "^0.42.0",
+    "lucide-static": "^1.95.0",
+    "schema-dts": "^2.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1",
+    "pagefind": "^1.6.0",
+    "vitest": "^5.1.2"
+  }
+}

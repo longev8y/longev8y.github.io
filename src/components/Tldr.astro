@@ -1,0 +1,12 @@
+---
+import { t } from '../i18n/index.ts';
+import type { Locale } from '../lib/paths.ts';
+import Text from './Text.astro';
+
+interface Props { points: string[]; locale: Locale }
+const { points, locale } = Astro.props;
+---
+<section aria-labelledby="tldr" class="mb-12 border-l-4 border-red bg-blush px-5.5 py-6 lg:px-8 lg:py-7.5">
+  <h2 id="tldr" class="h3">{t(locale, 'article.tldr')}</h2>
+  <ul class="mt-4 grid gap-3 text-[#3d3236]">{points.map((p) => <li class="grid grid-cols-[auto_1fr] gap-3 before:mt-2.5 before:h-1 before:w-3 before:bg-red"><span><Text value={p} /></span></li>)}</ul>
+</section>

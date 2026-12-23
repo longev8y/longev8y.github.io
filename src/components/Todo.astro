@@ -1,0 +1,5 @@
+---
+// Marks a fact that Ishan still has to supply, in the place where it belongs.
+interface Props { what: string; class?: string }
+---
+<span lang="en" data-todo data-pagefind-ignore class:list={['inline-block border border-dashed border-red bg-paper px-2 py-0.5 text-[0.9375rem]/[1.4] font-medium text-deep', Astro.props.class]}>TODO: {Astro.props.what}</span>

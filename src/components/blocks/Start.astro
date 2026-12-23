@@ -1,0 +1,22 @@
+---
+import type { BlockOf } from '../../lib/blocks.ts';
+import { pathOf, type Page } from '../../lib/page.ts';
+import BookCall from '../BookCall.astro';
+import Button from '../Button.astro';
+import SectionHead from '../SectionHead.astro';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'start'>; page: Page }
+const { block, page: { locale } } = Astro.props;
+---
+<SectionHead heading={block.heading} sub={block.sub} />
+<div class="grid border border-rule-strong bg-paper lg:grid-cols-2">
+  {block.panels.map((p) => (
+    <div class="flex flex-col items-start gap-3 border-rule-strong px-6 py-7.5 not-first:border-t lg:p-11 lg:pb-12 lg:not-first:border-t-0 lg:not-first:border-l">
+      <h3 class="h3"><Text value={p.title} /></h3>
+      <p class="font-medium"><Text value={p.lead} /></p>
+      <p class="mb-3 text-grey"><Text value={p.text} /></p>
+      {p.to === 'booking' ? <BookCall locale={locale} label={p.label} /> : <Button to={pathOf(p.to.replace(/\/$/, ''), locale)} label={p.label} kind="outline" />}
+    </div>
+  ))}
+</div>

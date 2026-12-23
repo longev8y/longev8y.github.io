@@ -1,0 +1,20 @@
+---
+// A founder's photograph, or the patterned panel that marks where it will go.
+import { Picture } from 'astro:assets';
+import { people, type PersonId } from '../config/people.ts';
+import Eight from './Eight.astro';
+import Todo from './Todo.astro';
+
+interface Props { id: PersonId; class?: string; sizes?: string }
+const { id, class: className, sizes = '(min-width: 1024px) 292px, 45vw' } = Astro.props;
+const { name, photo } = people[id];
+const dark = id === 'ishan-sheth';
+---
+{photo
+  ? <Picture src={photo} alt={name} widths={[292, 584]} sizes={sizes} formats={['avif', 'webp']} class:list={['object-cover', className]} />
+  : (
+    <div class:list={['relative flex items-end overflow-hidden p-3', dark ? 'bg-[linear-gradient(160deg,#ba2835,#6e131d)]' : 'bg-[linear-gradient(160deg,#f2d3d4,#faebeb)]', className]}>
+      <Eight class:list={['absolute -top-6 -right-8.5 w-48 lg:w-75', dark ? 'text-paper opacity-22' : 'text-red opacity-28']} />
+      <Todo what={`portrait of ${name.split(' ')[0]}`} class="relative" />
+    </div>
+  )}

@@ -1,0 +1,40 @@
+---
+import Answer from '../components/Answer.astro';
+import Blocks from '../components/Blocks.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import GuideList from '../components/GuideList.astro';
+import Headline from '../components/Headline.astro';
+import Portrait from '../components/Portrait.astro';
+import Section from '../components/Section.astro';
+import Text from '../components/Text.astro';
+import TextLink from '../components/TextLink.astro';
+import Todo from '../components/Todo.astro';
+import { people } from '../config/people.ts';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { guidesOn } from '../lib/markdown.ts';
+import type { Page } from '../lib/page.ts';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+const who = people[data.author], first = who.name.split(' ')[0]!;
+---
+<Base page={page} all={all}>
+  <div class="wrap grid gap-x-20 pt-5 pb-16 lg:grid-cols-[1fr_26rem] lg:grid-rows-[auto_1fr] lg:pt-11 lg:pb-28">
+    <Breadcrumbs page={page} class="mb-4 lg:mb-6" />
+    <Portrait id={data.author} class="mb-9 h-90 w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 lg:h-130" sizes="(min-width: 1024px) 416px, 90vw" />
+    <div>
+      <Headline h1={data.h1} />
+      <Answer answer={data.answer} class="mt-6" />
+      <p class="mt-6 border-t border-rule-strong pt-5"><Text value={t(locale, who.roleKey)} /> <span class="block text-grey"><Text value={`${who.years} ${t(locale, 'founder.years')}`} /></span></p>
+      <div class="mt-5">{who.bio ? <p class="text-grey"><Text value={who.bio[locale]} /></p> : <Todo what={`bio of ${first}, 2 or 3 sentences`} />}</div>
+      <p class="mt-4"><TextLink to={who.linkedin} label={t(locale, 'founder.linkedin')} arrow={false} /></p>
+    </div>
+  </div>
+  <Section tone="off">
+    <h2 class="h2 mb-9 lg:mb-13">{t(locale, 'nav.guides')}</h2>
+    <GuideList guides={guidesOn(page, all)} level={3} />
+  </Section>
+  <Blocks page={page} all={all} />
+</Base>

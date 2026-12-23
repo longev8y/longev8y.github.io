@@ -1,0 +1,15 @@
+---
+// A route of its own: pages that share a route share a stylesheet, and this one has to stay tiny.
+import type { GetStaticPaths } from 'astro';
+import { getPages } from '../../lib/get-pages.ts';
+import type { Page } from '../../lib/page.ts';
+import LinksView from '../../views/LinksView.astro';
+
+export const getStaticPaths = (async () => {
+  const all = await getPages();
+  return all.filter((p) => p.key === 'links').map((page) => ({ params: { lang: page.locale === 'en' ? undefined : page.locale }, props: { page, all } }));
+}) satisfies GetStaticPaths;
+
+interface Props { page: Page; all: Page[] }
+---
+<LinksView page={Astro.props.page} all={Astro.props.all} />

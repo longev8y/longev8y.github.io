@@ -1,0 +1,15 @@
+---
+// Every "Book a call" button. Opens Calendly over the page when it is set, and goes to the contact page until then.
+import { site } from '../config/site.ts';
+import { t } from '../i18n/index.ts';
+import { bookingHref } from '../lib/links.ts';
+import { pathOf } from '../lib/page.ts';
+import type { Locale } from '../lib/paths.ts';
+import Button from './Button.astro';
+
+interface Props { locale: Locale; label?: string; kind?: 'main' | 'outline' | 'white'; small?: boolean; class?: string }
+const { locale, label = t(locale, 'cta.book'), ...rest } = Astro.props;
+// On the contact page itself, a link to the contact page would do nothing, so the button jumps to the form.
+const to = !site.calendlyUrl && Astro.url.pathname === pathOf('contact', locale) ? '#write' : bookingHref(locale);
+---
+<Button to={to} label={label} data-calendly={site.calendlyUrl ? '' : undefined} {...rest} />

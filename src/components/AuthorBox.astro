@@ -1,0 +1,26 @@
+---
+import { people, type PersonId } from '../config/people.ts';
+import { t } from '../i18n/index.ts';
+import { pathOf } from '../lib/page.ts';
+import type { Locale } from '../lib/paths.ts';
+import Portrait from './Portrait.astro';
+import Text from './Text.astro';
+import TextLink from './TextLink.astro';
+import Todo from './Todo.astro';
+
+interface Props { id: PersonId; locale: Locale; class?: string }
+const { id, locale, class: className } = Astro.props;
+const who = people[id], first = who.name.split(' ')[0]!;
+---
+<section aria-label={who.name} class:list={['grid gap-6 border border-rule bg-paper p-5.5 sm:grid-cols-[12rem_1fr] lg:gap-9 lg:p-9', className]}>
+  <Portrait id={id} class="h-52 w-full" sizes="192px" />
+  <div>
+    <h2 class="h3">{who.name}</h2>
+    <p class="mt-1 text-grey"><Text value={t(locale, who.roleKey)} /> · <Text value={`${who.years} ${t(locale, 'founder.years')}`} /></p>
+    <div class="mt-3.5 max-w-[38em]">{who.bio ? <p><Text value={who.bio[locale]} /></p> : <Todo what={`bio of ${first}, 2 or 3 sentences`} />}</div>
+    <div class="mt-3 flex flex-wrap gap-x-7">
+      <TextLink to={pathOf(`authors/${id}`, locale)} label={`${t(locale, 'author.more')} ${first}`} />
+      <TextLink to={who.linkedin} label={t(locale, 'founder.linkedin')} arrow={false} />
+    </div>
+  </div>
+</section>

@@ -3,3 +3,9 @@
 docs/
 dist/
 node_modules/
+.astro/
+.env
+test-results/
+playwright-report/
+.lighthouse/
+.variants/

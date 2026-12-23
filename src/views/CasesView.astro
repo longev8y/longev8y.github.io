@@ -1,0 +1,27 @@
+---
+// The list of case studies. This page exists only once there is one to show.
+import Icon from '../components/Icon.astro';
+import Text from '../components/Text.astro';
+import { inLanguage } from '../lib/markdown.ts';
+import { headline, type Page } from '../lib/page.ts';
+import BlocksView from './BlocksView.astro';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+---
+<BlocksView page={page} all={all}>
+  <div class="wrap pb-20 lg:pb-32">
+    <ul data-pagefind-ignore class="border-b border-rule-strong">
+      {inLanguage(all, 'caseStudy', page.locale).map((s) => (
+        <li class="group relative grid gap-x-12 gap-y-2 border-t border-rule-strong py-8 lg:grid-cols-[17rem_1fr_auto] lg:items-center lg:py-11">
+          <p class="font-medium text-red">{s.data.client}</p>
+          <div>
+            <h2 class="h3 lg:text-[1.75rem]"><a href={s.path} class="no-underline decoration-1 underline-offset-[6px] group-hover:underline after:absolute after:inset-0"><Text value={headline(s)} /></a></h2>
+            <p class="mt-2.5 max-w-[38em] text-grey"><Text value={s.data.answer.lead} /></p>
+          </div>
+          <Icon name="arrow-right" class="hidden size-6 text-red transition-transform duration-200 group-hover:translate-x-1 lg:block" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</BlocksView>

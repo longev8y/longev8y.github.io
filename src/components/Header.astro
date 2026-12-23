@@ -1,0 +1,45 @@
+---
+import { languageNames, t } from '../i18n/index.ts';
+import { hasCaseStudies, pathOf, type Page } from '../lib/page.ts';
+import BookCall from './BookCall.astro';
+import Icon from './Icon.astro';
+import LanguagePicker from './LanguagePicker.astro';
+import Logo from './Logo.astro';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+const { locale } = page;
+const cases = hasCaseStudies(all) ? [['case-studies', 'nav.caseStudies']] : [];
+const items = [['services', 'nav.services'], ['process', 'nav.process'], ...cases, ['blog', 'nav.guides'], ['glossary', 'nav.glossary'], ['about', 'nav.about']] as [string, string][];
+const links = items.map(([key, label]) => ({ href: pathOf(key, locale), label: t(locale, label), current: page.key === key || page.key.startsWith(`${key}/`) }));
+---
+<header class="relative z-10">
+  <div class="wrap flex h-18 items-center justify-between gap-4 lg:h-21">
+    <a href={pathOf('home', locale)} class="flex min-h-11 items-center" aria-label={`LONGEV8Y, ${t(locale, 'nav.home')}`}><Logo class="w-34 lg:w-42" /></a>
+
+    <nav aria-label={t(locale, 'nav.primary')} class="hidden lg:block">
+      <ul class="flex gap-6 xl:gap-8.5">
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={l.current ? 'true' : undefined} class="flex min-h-11 items-center justify-center text-base font-[450] pointer-coarse:min-w-11 whitespace-nowrap no-underline underline-offset-8 transition-colors duration-200 hover:text-red aria-[current]:underline aria-[current]:decoration-red aria-[current]:decoration-2">{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <details class="relative hidden lg:block" name="header">
+        <summary class="small flex min-h-11 items-center gap-1.5 px-2.5 hover:text-red"><span class="sr-only">{t(locale, 'lang.choose')}: </span>{languageNames[locale]}<Icon name="chevron-down" class="size-4" /></summary>
+        <LanguagePicker pageKey={page.key} locale={locale} class="absolute right-0 min-w-40 border border-rule-strong bg-paper py-1.5 shadow-[0_18px_40px_-16px_rgb(26_16_18/0.35)]" linkClass="px-4 hover:bg-blush" />
+      </details>
+      <BookCall locale={locale} small />
+      <details class="lg:hidden" name="header">
+        <summary class="-mr-2.5 grid size-11 place-items-center"><span class="sr-only">{t(locale, 'nav.menu')}</span><Icon name="menu" /></summary>
+        <div class="absolute inset-x-0 top-full border-y border-rule-strong bg-paper shadow-[0_24px_40px_-20px_rgb(26_16_18/0.4)]">
+          <nav aria-label={t(locale, 'nav.primary')} class="wrap pt-3">
+            <ul>{links.map((l) => <li class="border-b border-rule"><a href={l.href} aria-current={l.current ? 'true' : undefined} class="h3 flex min-h-14 items-center no-underline aria-[current]:text-red">{l.label}</a></li>)}</ul>
+          </nav>
+          <LanguagePicker pageKey={page.key} locale={locale} class="wrap flex gap-7 py-3" />
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,31 @@
+---
+// Google Tag Manager, for <head>. Outputs nothing until a container ID is set. GA4 is added inside GTM, never here.
+import { site } from '../config/site.ts';
+import { zones } from '../scripts/consent.ts';
+
+const EEA_AND_UK = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB',
+  // Parts of these countries that have codes of their own.
+  'AX', 'GF', 'GI', 'GP', 'MF', 'MQ', 'RE', 'SJ', 'YT'];
+---
+{site.gtmId && (
+  <script is:inline define:vars={{ id: site.gtmId, regions: EEA_AND_UK, zones: [...zones] }}>
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    var all = function (v) { return { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v }; };
+    /* Whoever sees the banner starts at "no", even if Google places them outside Europe. */
+    var zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    window.gtag('consent', 'default', Object.assign(all(zones.indexOf(zone) < 0 ? 'granted' : 'denied'), { wait_for_update: 500 }));
+    window.gtag('consent', 'default', Object.assign(all('denied'), { region: regions, wait_for_update: 500 }));
+    try { var saved = localStorage.getItem('lv8-consent'); if (saved === 'granted' || saved === 'denied') window.gtag('consent', 'update', all(saved)); } catch (e) {}
+    /* Loading after the page keeps it from delaying what the visitor came to read. */
+    addEventListener('load', function () {
+      setTimeout(function () {
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(id);
+        document.head.appendChild(s);
+      }, 0);
+    });
+  </script>
+)}

@@ -1,0 +1,25 @@
+---
+// Asks EU, EEA and UK visitors about analytics cookies. Without Tag Manager there are no cookies, so there is no banner.
+import { site } from '../config/site.ts';
+import { t } from '../i18n/index.ts';
+import { pathOf } from '../lib/page.ts';
+import type { Locale } from '../lib/paths.ts';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const button = 'min-h-11 min-w-28 px-5 font-medium ring-1 ring-inset ring-ink transition-colors duration-200 hover:bg-ink hover:text-paper';
+---
+{site.gtmId && (
+  <section data-consent-banner hidden aria-label={t(locale, 'consent.label')} class="fixed inset-x-3 bottom-3 z-30 border border-rule-strong bg-paper p-5 shadow-[0_18px_50px_-12px_rgb(26_16_18/0.45)] sm:left-auto sm:max-w-md">
+    <p class="text-base">{t(locale, 'consent.text')} <a href={pathOf('privacy', locale)} class="underline underline-offset-4">{t(locale, 'privacy')}</a></p>
+    <div class="mt-4 flex gap-3">
+      <button type="button" data-choice="denied" class={button}>{t(locale, 'consent.reject')}</button>
+      <button type="button" data-choice="granted" class={button}>{t(locale, 'consent.accept')}</button>
+    </div>
+  </section>
+)}
+<script>
+  import { startBanner } from '../scripts/consent.ts';
+  const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
+  if (banner) startBanner(banner);
+</script>

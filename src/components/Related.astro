@@ -1,0 +1,27 @@
+---
+// Cards for the pages worth reading next.
+import { t } from '../i18n/index.ts';
+import { headline, type Page } from '../lib/page.ts';
+import Section from './Section.astro';
+import Text from './Text.astro';
+
+interface Props { page: Page; all: Page[]; keys: string[]; tone?: 'paper' | 'off' }
+const { page: { locale }, all, keys, tone = 'paper' } = Astro.props;
+const pages = keys.map((k) => all.find((p) => p.key === k && p.locale === locale)).filter((p) => p !== undefined);
+const line = (p: Page) => (p.kind === 'service' ? p.data.card : p.kind === 'article' || p.kind === 'term' ? p.data.summary : p.data.description);
+const label = { service: 'related.service', article: 'related.guide', term: 'related.term', caseStudy: 'related.caseStudy', page: 'related.guide' } as const;
+---
+{pages.length > 0 && (
+  <Section tone={tone} id="related">
+    <h2 class="h2 mb-9 lg:mb-13">{t(locale, 'related.title')}</h2>
+    <ul data-pagefind-ignore class="grid gap-4 lg:grid-cols-3 lg:gap-5">
+      {pages.map((p) => (
+        <li class="relative flex flex-col gap-2.5 border border-rule bg-paper p-5.5 transition-colors duration-200 hover:border-ink lg:p-7">
+          <p class="small font-medium text-red">{t(locale, label[p.kind])}</p>
+          <h3 class="h3"><a href={p.path} class="no-underline after:absolute after:inset-0"><Text value={p.kind === 'service' ? p.data.crumb : headline(p)} /></a></h3>
+          <p class="text-base text-grey"><Text value={line(p)} /></p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

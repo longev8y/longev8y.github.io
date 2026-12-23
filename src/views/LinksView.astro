@@ -1,0 +1,110 @@
+---
+// The page behind the link in our social profiles. It opens inside other apps on slow phones, so it uses the device's
+// own fonts and this small stylesheet instead of the site's.
+import ConsentBanner from '../components/ConsentBanner.astro';
+import Eight from '../components/Eight.astro';
+import EightSprite from '../components/EightSprite.astro';
+import Gtm from '../components/Gtm.astro';
+import Logo from '../components/Logo.astro';
+import Seo from '../components/Seo.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import Text from '../components/Text.astro';
+import { site } from '../config/site.ts';
+import { languageNames, t } from '../i18n/index.ts';
+import { bookingHref, subscribeHref, whatsappHref, withUtm } from '../lib/links.ts';
+import { inLanguage } from '../lib/markdown.ts';
+import { headline, pathOf, type Page } from '../lib/page.ts';
+import { LOCALES } from '../lib/paths.ts';
+
+interface Props { page: Page; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+const latest = inLanguage(all, 'article', locale)[0]!, whatsapp = whatsappHref();
+const profile = (name: string) => ({ name, label: name, to: site.social.find((s) => s.label === name)!.url });
+const buttons: { name: string; label: string; to: string; note?: string }[] = [
+  { name: 'Book a call', label: t(locale, 'cta.book'), to: withUtm(bookingHref(locale), 'linkinbio') },
+  { name: 'Services', label: t(locale, 'nav.services'), to: withUtm(pathOf('services', locale), 'linkinbio') },
+  { name: 'Latest guide', note: t(locale, 'links.latest'), label: headline(latest), to: withUtm(latest.path, 'linkinbio') },
+  { name: 'Subscribe', label: t(locale, 'newsletter.button'), to: subscribeHref('linkinbio', locale) },
+  ...['LinkedIn', 'Instagram', 'X', 'Facebook'].map(profile),
+  ...(whatsapp ? [{ name: 'WhatsApp', label: 'WhatsApp', to: whatsapp }] : []),
+];
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Gtm />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#BA2835" />
+    <Seo page={page} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <EightSprite />
+    <main>
+      <header>
+        <Eight class="art" />
+        <nav data-languages aria-label={t(locale, 'lang.choose')}>
+          {LOCALES.map((l) => <a href={pathOf('links', l)} lang={l} hreflang={l} aria-current={l === locale ? 'page' : undefined} data-event="language_switch" data-label={l}>{languageNames[l]}</a>)}
+        </nav>
+        <h1><Logo /><span>{data.h1.ink}</span></h1>
+        <p><b>{data.answer.lead}</b> <Text value={data.answer.rest!} /></p>
+      </header>
+      <ul data-links>
+        {buttons.map((b) => <li><a href={b.to} data-event="link_in_bio_click" data-label={b.name}>{b.note && <small>{b.note}</small>}{b.label}</a></li>)}
+      </ul>
+      <ul data-social>
+        {site.social.map((s) => <li><a href={s.url} aria-label={s.label} data-event="link_in_bio_click" data-label={`${s.label} icon`}><SocialIcon name={s.label} /></a></li>)}
+      </ul>
+    </main>
+    <ConsentBanner locale={locale} />
+    <script>
+      import { trackClicks } from '../scripts/events.ts';
+      trackClicks(document);
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font: 400 1.0625rem/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif; color: #1a1012; background: #fff; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+  svg { display: block; width: 100%; height: 100%; }
+  :focus-visible { outline: 3px solid #1a1012; outline-offset: 3px; }
+  header { position: relative; overflow: hidden; padding: 0.75rem 1.5rem 2.5rem; color: #fff; background: linear-gradient(125deg, #6e131d, #ba2835 60%, #cf3e4b); }
+  header :focus-visible { outline-color: #fff; }
+  header > *, main > ul { position: relative; width: 100%; max-width: 30rem; margin-inline: auto; }
+  header > .art { position: absolute; top: -3rem; right: -7rem; width: 22rem; opacity: 0.14; pointer-events: none; }
+  .art > span { position: relative; display: block; }
+  .art svg { position: absolute; inset: 0; overflow: visible; }
+  [data-languages] { display: flex; justify-content: flex-end; gap: 0.5rem; margin-right: -0.75rem; }
+  [data-languages] a { display: flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 0.9375rem; }
+  [data-languages] [aria-current] { font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+  h1 { margin-top: 1.75rem; }
+  h1 > span:first-child { display: block; width: 13rem; }
+  h1 svg { height: auto; }
+  h1 > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  header p { margin-top: 1.25rem; color: #fbe3e5; }
+  header b { font-weight: 600; color: #fff; }
+  .whitespace-nowrap { white-space: nowrap; }
+  [data-links] { display: grid; gap: 0.75rem; padding: 2rem 1.5rem 1.25rem; }
+  [data-links] a { display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem; padding: 0.7rem 1.25rem; font-weight: 500; line-height: 1.4; box-shadow: inset 0 0 0 1px #c4bcbf; transition: box-shadow 200ms, background-color 200ms; }
+  [data-links] a:hover { box-shadow: inset 0 0 0 1px #1a1012; }
+  [data-links] li:first-child a { color: #fff; background: #ba2835; box-shadow: none; }
+  [data-links] li:first-child a:hover { background: #8a1c27; }
+  small { font-size: 0.9375rem; font-weight: 400; color: #ba2835; }
+  [data-social] { display: flex; justify-content: center; gap: 0.5rem; padding: 0 1.5rem 3rem; }
+  [data-social] a { display: grid; place-items: center; width: 3rem; height: 3rem; transition: color 200ms; }
+  [data-social] a:hover { color: #ba2835; }
+  [data-social] svg { width: 1.5rem; height: 1.5rem; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation: none !important; } }
+  [data-consent-banner]:not([hidden]) { position: fixed; right: 0.75rem; bottom: 0.75rem; left: 0.75rem; z-index: 1; max-width: 28rem; margin-inline: auto; padding: 1.25rem; font-size: 1rem; background: #fff; border: 1px solid #c4bcbf; box-shadow: 0 18px 50px -12px rgb(26 16 18 / 0.45); }
+  [data-consent-banner] a { text-decoration: underline; text-underline-offset: 4px; }
+  [data-consent-banner] div { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  [data-consent-banner] button { min-width: 7rem; min-height: 2.75rem; padding-inline: 1.25rem; font: inherit; font-weight: 500; color: inherit; background: none; border: 1px solid #1a1012; }
+</style>

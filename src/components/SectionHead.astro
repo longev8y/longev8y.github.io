@@ -1,0 +1,11 @@
+---
+// A section's heading and one-line introduction, with room for a button on the right.
+import Text from './Text.astro';
+
+interface Props { heading: string; sub?: string }
+const { heading, sub } = Astro.props;
+---
+<div class="mb-9 flex flex-col items-start gap-6 lg:mb-13 lg:flex-row lg:items-end lg:justify-between">
+  <div><h2 class="h2"><Text value={heading} /></h2>{sub && <p class="sub mt-3.5"><Text value={sub} /></p>}</div>
+  <slot />
+</div>

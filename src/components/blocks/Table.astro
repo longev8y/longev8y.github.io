@@ -1,0 +1,28 @@
+---
+// A real table on wide screens; one labelled card per row on phones. Roles are spelled out because restyling a table
+// as blocks makes browsers stop announcing it as one.
+import type { BlockOf } from '../../lib/blocks.ts';
+import Text from '../Text.astro';
+
+interface Props { block: BlockOf<'table'> }
+const { block } = Astro.props;
+const id = `table-${block.id ?? block.heading.length}`;
+// With one column of answers, the row's own name is label enough on a phone.
+const labelled = block.columns.length > 2;
+---
+<h2 id={id} class="h2 mb-9 lg:mb-13"><Text value={block.heading} /></h2>
+<table role="table" aria-labelledby={id} class="block w-full border-collapse text-left lg:table">
+  <thead role="rowgroup" class="sr-only lg:not-sr-only lg:table-header-group">
+    <tr role="row">{block.columns.map((c) => (c ? <th role="columnheader" scope="col" class="px-5 pb-3.5 text-[0.9375rem] font-[450] text-grey"><Text value={c} /></th> : <td role="cell"></td>))}</tr>
+  </thead>
+  <tbody role="rowgroup" class="grid gap-3.5 lg:table-row-group">
+    {block.rows.map((row) => (
+      <tr role="row" class:list={['block border bg-paper p-4.5 lg:table-row lg:border-0 lg:bg-transparent lg:p-0', row.highlight ? 'border-red shadow-[inset_4px_0_0_var(--color-red)] lg:shadow-none' : 'border-rule-strong']}>
+        <th role="rowheader" scope="row" class:list={['h3 mb-2.5 block lg:table-cell lg:w-62.5 lg:border-t lg:border-rule-strong lg:px-5 lg:py-6.5 lg:align-middle lg:in-[tr:last-child]:border-b', row.highlight && 'lg:bg-blush lg:shadow-[inset_4px_0_0_var(--color-red)]']}><Text value={row.name} /></th>
+        {row.cells.map((c, i) => (
+          <td role="cell" data-label={block.columns[i + 1]} class:list={[labelled ? 'grid grid-cols-[7.375rem_1fr] gap-3 py-1.75 text-base/[1.4] before:text-[0.9375rem] before:text-grey before:content-[attr(data-label)]' : 'block text-base/[1.45] text-grey lg:text-ink', 'lg:table-cell lg:border-t lg:border-rule-strong lg:px-5 lg:py-6.5 lg:align-middle lg:text-[1.0625rem] lg:before:content-none lg:in-[tr:last-child]:border-b', row.highlight && 'lg:bg-blush']}><Text value={c} /></td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>

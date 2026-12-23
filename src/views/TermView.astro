@@ -1,0 +1,41 @@
+---
+// One glossary term: the definition in large type, then why it matters, an example and the usual mistake as ruled rows.
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Eight from '../components/Eight.astro';
+import Faq from '../components/Faq.astro';
+import Headline from '../components/Headline.astro';
+import Related from '../components/Related.astro';
+import Section from '../components/Section.astro';
+import Text from '../components/Text.astro';
+import TextLink from '../components/TextLink.astro';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import type { Page, PageOf } from '../lib/page.ts';
+
+interface Props { page: PageOf<'term'>; all: Page[] }
+const { page, all } = Astro.props;
+const { locale, data } = page;
+const parts = data.blocks.filter((b) => b.type === 'define');
+const { source } = data;
+---
+<Base page={page} all={all}>
+  <div class="relative overflow-hidden">
+    <Eight class="absolute top-0 right-[max(-9rem,calc(50vw-50rem))] hidden w-115 text-blush lg:block" />
+    <div class="wrap relative pt-5 pb-14 lg:pt-11 lg:pb-22">
+      <Breadcrumbs page={page} class="mb-4 lg:mb-6" />
+      <Headline h1={data.h1} class="max-w-[12.5em]" />
+      <p data-definition class="mt-7 max-w-[31em] text-[1.375rem]/[1.45] font-stretch-103% text-grey lg:mt-9 lg:text-[1.6875rem]/[1.42]"><b class="font-[450] text-ink"><Text value={data.answer.lead} /></b>{data.answer.rest && <> <Text value={data.answer.rest} /></>}</p>
+    </div>
+  </div>
+  <Section tone="off">
+    {parts.map((part, i) => (
+      <div data-part class:list={['grid gap-4 border-t py-9 lg:grid-cols-[25rem_1fr] lg:gap-28 lg:py-13', i === 0 ? 'border-transparent pt-0 lg:pt-0' : 'border-rule-strong', i === parts.length - 1 && 'pb-0 lg:pb-0']}>
+        <h2 class="h2 lg:text-[2.25rem]"><Text value={part.heading} /></h2>
+        <div class="max-w-[38em]"><p class="h3"><Text value={part.lead} /></p><p class="mt-3 text-lg/[1.65] text-grey"><Text value={part.text} /></p></div>
+      </div>
+    ))}
+    {source && <p class="mt-11 border-t border-rule-strong pt-5 text-grey lg:mt-14">{t(locale, 'term.source')}: <TextLink to={source.url} label={source.label} arrow={false} class="ml-1 text-ink" /></p>}
+  </Section>
+  <Faq faqs={data.faqs} locale={locale} tone="paper" />
+  <Related page={page} all={all} keys={[...data.related, `services/${data.service}`]} tone="off" />
+</Base>

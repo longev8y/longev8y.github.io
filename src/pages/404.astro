@@ -1,0 +1,36 @@
+---
+// GitHub Pages serves this one file for every wrong address, in any language, so it speaks all three.
+import Eight from '../components/Eight.astro';
+import Text from '../components/Text.astro';
+import TextLink from '../components/TextLink.astro';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { getPages } from '../lib/get-pages.ts';
+import { pathOf } from '../lib/page.ts';
+import { LOCALES } from '../lib/paths.ts';
+
+const all = await getPages();
+const home = all.find((p) => p.key === 'home' && p.locale === 'en')!;
+---
+<Base page={home} all={all} also={['hi', 'gu']}>
+  <Fragment slot="seo">
+    <title>Page not found | LONGEV8Y</title>
+    <meta name="description" content="This page isn’t here. Start from the LONGEV8Y home page, or search the site." />
+    <meta name="robots" content="noindex" />
+  </Fragment>
+  <div class="wrap pt-10 pb-20 lg:pt-16 lg:pb-32">
+    <Eight side gradient animate class="mx-auto w-70 lg:w-140" />
+    <div class="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-3 lg:gap-12">
+      {LOCALES.map((l, i) => {
+        const Heading = i === 0 ? 'h1' : 'h2';
+        return (
+          <section data-lost lang={l} class="border-t border-rule-strong pt-6">
+            <Heading class="h2 lg:text-[2.25rem]"><Text value={t(l, 'lost.title')} /></Heading>
+            <p class="mt-3 text-grey"><Text value={t(l, 'lost.text')} /></p>
+            <p class="mt-4 flex gap-8"><TextLink to={pathOf('home', l)} label={t(l, 'nav.home')} arrow={false} /><TextLink to={pathOf('search', l)} label={t(l, 'nav.search')} arrow={false} /></p>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</Base>
